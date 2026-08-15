@@ -889,10 +889,11 @@ async function handleSubmit() {
 
 // ── CONFIRMATION ──────────────────────────────────────────────────────
 function showConfirmation(data,payload,isCustom) {
-  document.getElementById("bookingForm").style.display="none";
-  clearMessages();
-  document.getElementById("confirmationScreen").classList.add("show");
   if (isCustom) {
+    // Inquiry — show a simple thank you screen, no payment needed
+    document.getElementById("bookingForm").style.display="none";
+    clearMessages();
+    document.getElementById("confirmationScreen").classList.add("show");
     document.getElementById("confirmIcon").textContent="📬";
     document.getElementById("confirmTitle").textContent="Inquiry Sent!";
     document.getElementById("confirmTitle").style.color="#7d5a00";
@@ -904,23 +905,16 @@ function showConfirmation(data,payload,isCustom) {
       <strong>What you need:</strong> ${payload.notes}`;
     document.getElementById("confirmNote").textContent="A copy of your inquiry was sent to your email.";
     document.getElementById("confirmPayBtn").style.display="none";
+    try{window.parentIFrame.scrollToOffset(0,0);}catch(e){window.scrollTo({top:0,behavior:"smooth"});}
   } else {
-    document.getElementById("confirmId").textContent=`Booking ID: ${data.bookingId}`;
-    const pkg=PACKAGES.find(p=>p.id===payload.package);
-    document.getElementById("confirmDetail").innerHTML=`
-      <strong>Name:</strong> ${payload.customerName}<br>
-      <strong>Package:</strong> ${pkg?pkg.name:payload.package}<br>
-      <strong>Delivery:</strong> ${fmtDate(payload.deliveryDate)} · ${payload.deliverySlot}<br>
-      <strong>Pickup:</strong> ${fmtDate(payload.pickupDate)} · ${payload.pickupSlot}<br>
-      <strong>Address:</strong> ${payload.address}<br>
-      <strong>Total:</strong> $${data.total?.toFixed(2)||"—"}<br><br>
-      <strong>⚠ Your spot is not reserved until payment is complete.</strong> Click the button below to pay now — it only takes a minute. Once payment clears, you'll receive a confirmation email at <strong>${payload.email}</strong>.`;
+    // Booking — skip confirmation screen, redirect straight to Square
     if (data.squareUrl) {
-      document.getElementById("confirmPayBtn").href=data.squareUrl;
-      document.getElementById("confirmPayBtn").style.display="inline-block";
+      window.top.location.href = data.squareUrl;
+    } else {
+      // Fallback if no Square URL
+      showError("Booking received but we couldn't generate a payment link. Please email us at info@yardsalesupplyco.com with your booking ID: " + (data.bookingId||"unknown"));
     }
   }
-  try{window.parentIFrame.scrollToOffset(0,0);}catch(e){window.scrollTo({top:0,behavior:"smooth"});}
 }
 
 // ── HELPERS ───────────────────────────────────────────────────────────
