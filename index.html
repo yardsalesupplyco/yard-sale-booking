@@ -13,7 +13,7 @@
   :root {
     --ink:       #1a1a2e;
     --ink-soft:  #4a4a6a;
-    --ink-faint: #9090b0;
+    --ink-faint: #8a8aa8;
     --accent:    #2d6a4f;
     --accent-lt: #d8f3dc;
     --amber:     #e9c46a;
@@ -27,6 +27,7 @@
     --shadow:    0 2px 16px rgba(26,26,46,.08);
     --font-head: 'Inclusive Sans', sans-serif;
     --font-body: 'Inclusive Sans', sans-serif;
+    --tap:       44px;   /* minimum comfortable tap target */
   }
 
   body {
@@ -34,18 +35,19 @@
     background: transparent;
     color: var(--ink);
     padding: 2rem 1rem 4rem;
+    -webkit-text-size-adjust: 100%;
   }
 
   .widget { max-width: 680px; margin: 0 auto; }
 
-  .widget-head { text-align: center; margin-bottom: 2rem; }
+  .widget-head { text-align: center; margin-bottom: 1.5rem; }
   .widget-head h1 {
     font-family: var(--font-head);
     font-size: clamp(1.8rem, 5vw, 2.6rem);
     font-weight: 700;
     color: var(--ink); line-height: 1.15; margin-bottom: .4rem;
   }
-  .widget-head p { font-size: .95rem; color: var(--ink-soft); }
+  .widget-head p { font-size: .95rem; color: var(--ink-soft); line-height: 1.5; }
 
   .card {
     background: var(--surface);
@@ -54,6 +56,7 @@
     box-shadow: var(--shadow);
     padding: 1.75rem;
     margin-bottom: 1.25rem;
+    scroll-margin-top: 1rem;
   }
   .card-title {
     font-family: var(--font-head);
@@ -69,15 +72,16 @@
     flex-shrink: 0; font-family: var(--font-body);
   }
 
-  label {
+  label, .field-label {
     display: block; font-size: .8rem; font-weight: 600;
     color: var(--ink-soft); margin-bottom: .35rem;
     letter-spacing: .04em; text-transform: uppercase;
   }
+  /* 16px minimum: anything smaller makes iPhones zoom in when a field is tapped */
   input[type=text], input[type=email], input[type=tel], textarea {
-    width: 100%; padding: .65rem .9rem;
+    width: 100%; padding: .7rem .9rem; min-height: var(--tap);
     border: 1px solid var(--border); border-radius: var(--radius);
-    font-family: var(--font-body); font-size: .95rem; color: var(--ink);
+    font-family: var(--font-body); font-size: 16px; color: var(--ink);
     background: var(--surface); transition: border-color .15s;
     outline: none; -webkit-appearance: none; appearance: none;
   }
@@ -85,21 +89,27 @@
     border-color: var(--accent);
     box-shadow: 0 0 0 3px rgba(45,106,79,.1);
   }
+  input[aria-invalid=true], textarea[aria-invalid=true] {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(193,18,31,.1);
+  }
   textarea { resize: vertical; min-height: 100px; }
 
-  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .form-row .form-field { margin-bottom: 0; }
   .form-field { margin-bottom: 1rem; }
   .form-field:last-child { margin-bottom: 0; }
-  .field-hint { font-size: .78rem; color: var(--ink-faint); margin-top: .3rem; line-height: 1.4; }
+  .field-hint { font-size: .8rem; color: var(--ink-faint); margin-top: .35rem; line-height: 1.4; }
+  .field-hint:empty { display: none; }
   @media(max-width:520px) { .form-row { grid-template-columns: 1fr; } }
 
   /* ── Custom calendar ── */
   .date-grid-wrap { position: relative; }
   .date-display {
-    width: 100%; padding: .65rem .9rem;
+    width: 100%; padding: .7rem .9rem; min-height: var(--tap);
     border: 1px solid var(--border); border-radius: var(--radius);
-    font-family: var(--font-body); font-size: .95rem; color: var(--ink);
-    background: var(--surface); cursor: pointer;
+    font-family: var(--font-body); font-size: 16px; color: var(--ink);
+    background: var(--surface); cursor: pointer; text-align: left;
     display: flex; align-items: center; justify-content: space-between;
     transition: border-color .15s; user-select: none;
   }
@@ -113,100 +123,123 @@
 
   .cal-popup {
     display: none; position: absolute;
-    top: calc(100% + 6px); left: 0; z-index: 200;
+    top: calc(100% + 6px); z-index: 200;
     background: var(--surface);
     border: 1px solid var(--border); border-radius: var(--radius);
     box-shadow: 0 8px 32px rgba(26,26,46,.15);
-    padding: 1rem; width: min(300px, calc(100vw - 2rem)); max-width: calc(100vw - 2rem); left: 50%; transform: translateX(-50%);
+    padding: .85rem; width: min(320px, calc(100vw - 2rem));
+    left: 50%; transform: translateX(-50%);
   }
   .cal-popup.open { display: block; }
-  .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: .75rem; }
-  .cal-month { font-weight: 600; font-size: .95rem; }
+  .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: .5rem; }
+  .cal-month { font-weight: 600; font-size: 1rem; }
   .cal-nav {
-    background: none; border: 1px solid var(--border); border-radius: 6px;
-    width: 28px; height: 28px; cursor: pointer; font-size: .9rem;
+    background: none; border: 1px solid var(--border); border-radius: 8px;
+    width: 40px; height: 40px; cursor: pointer; font-size: 1.1rem; color: var(--ink);
     display: flex; align-items: center; justify-content: center; transition: all .15s;
   }
-  .cal-nav:hover { background: var(--accent-lt); border-color: var(--accent); }
-  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .cal-nav:hover:not(:disabled) { background: var(--accent-lt); border-color: var(--accent); }
+  .cal-nav:disabled { opacity: .3; cursor: not-allowed; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
   .cal-dow { text-align: center; font-size: .7rem; font-weight: 600; color: var(--ink-faint); padding: .25rem 0; }
-  .cal-day { text-align: center; padding: .4rem .2rem; border-radius: 6px; font-size: .82rem; cursor: pointer; transition: all .15s; line-height: 1.2; }
-  .cal-day.available:hover { background: var(--accent-lt); color: var(--accent); font-weight: 600; }
-  .cal-day.selected { background: var(--accent); color: #fff; font-weight: 600; }
-  .cal-day.unavailable { color: #d0d0d8; cursor: not-allowed; }
-  .cal-day.past { color: #d0d0d8; cursor: not-allowed; }
-  .cal-day.empty { cursor: default; }
+  .cal-day {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 38px; border-radius: 8px; font-size: .9rem; line-height: 1;
+    border: none; background: none; font-family: var(--font-body); color: var(--ink);
+  }
+  button.cal-day.available { cursor: pointer; font-weight: 700; color: var(--accent); background: var(--accent-lt); }
+  button.cal-day.available:hover { background: var(--accent); color: #fff; }
+  .cal-day.selected { background: var(--accent) !important; color: #fff !important; }
+  .cal-day.unavailable { color: #cfcfd8; }
+  .cal-empty-note { font-size: .78rem; color: var(--ink-faint); text-align: center; margin-top: .5rem; }
 
   /* ── Time slots ── */
   .slots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: .5rem; margin-top: .5rem; }
   .slot-btn {
-    padding: .55rem .5rem;
+    padding: .6rem .5rem; min-height: 52px;
     border: 1.5px solid var(--border); border-radius: var(--radius);
     background: var(--surface); font-family: var(--font-body);
-    font-size: .82rem; font-weight: 500; color: var(--ink-soft);
+    font-size: .9rem; font-weight: 500; color: var(--ink-soft);
     cursor: pointer; transition: all .15s; text-align: center;
   }
   .slot-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
   .slot-btn.selected { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
   .slot-btn:disabled { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
-  .slot-avail { display: block; font-size: .68rem; margin-top: .15rem; opacity: .75; }
+  .slot-avail { display: block; font-size: .72rem; margin-top: .15rem; opacity: .8; }
+  .slots-loading { grid-column: 1 / -1; font-size: .88rem; color: var(--ink-soft); padding: .6rem 0; }
+
+  .step-status { font-size: .88rem; line-height: 1.5; margin-top: 1rem; }
+  .step-status.ok { color: var(--accent); font-weight: 600; }
+  .step-status:empty { display: none; }
 
   /* ── Packages ── */
-  .packages-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .75rem; margin-bottom: 1.25rem; }
+  .rent-note { font-size: .85rem; color: var(--ink-soft); text-align: center; margin-bottom: 1rem; line-height: 1.5; }
+  .rent-note strong { color: var(--accent); }
+  .packages-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .75rem; margin-bottom: 1.25rem; }
   .pkg-card {
-    border: 2px solid var(--border); border-radius: var(--radius);
-    padding: 1rem .85rem; cursor: pointer; transition: all .18s; text-align: center;
+    display: block; width: 100%; position: relative;
+    border: 2px solid var(--border); border-radius: var(--radius); background: var(--surface);
+    padding: 1rem .9rem; cursor: pointer; transition: all .18s; text-align: center;
+    font-family: var(--font-body); color: var(--ink);
   }
-  .pkg-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .pkg-card > span { display: block; }
+  .pkg-card:hover { border-color: var(--accent); }
   .pkg-card.selected { border-color: var(--accent); background: var(--accent-lt); }
   .pkg-card.custom-card:hover, .pkg-card.custom-card.selected { border-color: var(--amber); background: var(--amber-lt); }
-  .pkg-icon { font-size: 1.6rem; margin-bottom: .4rem; }
-  .pkg-size { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: .2rem; }
-  .pkg-name { font-size: .88rem; font-weight: 700; color: var(--ink); margin-bottom: .35rem; }
-  .pkg-includes { font-size: .75rem; color: var(--ink-soft); line-height: 1.5; margin-bottom: .4rem; }
-  .pkg-price { font-size: .92rem; font-weight: 700; color: var(--accent); }
-  .pkg-card.custom-card .pkg-price { color: #7d5a00; }
-  .rent-note { font-size: .78rem; color: var(--ink-faint); text-align: center; margin-bottom: 1rem; font-style: italic; }
+  .pkg-card .pkg-top { display: flex; align-items: center; justify-content: center; gap: .4rem; margin-bottom: .3rem; }
+  .pkg-icon { font-size: 1.4rem; line-height: 1; }
+  .pkg-size { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); }
+  .pkg-name { font-size: 1rem; font-weight: 700; color: var(--ink); margin-bottom: .3rem; }
+  .pkg-includes { font-size: .82rem; color: var(--ink-soft); line-height: 1.5; margin-bottom: .5rem; }
+  .pkg-card .pkg-bottom { display: flex; align-items: baseline; justify-content: center; gap: .5rem; flex-wrap: wrap; }
+  .pkg-price { font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+  .pkg-price small { font-size: .75rem; font-weight: 500; color: var(--ink-soft); }
+  .pkg-card.custom-card .pkg-price { color: #7d5a00; font-size: .95rem; }
 
   /* ── Add-ons ── */
   .addons-title {
     font-size: .8rem; font-weight: 700; color: var(--ink-soft);
     letter-spacing: .06em; text-transform: uppercase;
-    margin-bottom: .65rem; padding-top: 1rem; border-top: 1px solid var(--border);
+    margin-bottom: .35rem; padding-top: 1rem; border-top: 1px solid var(--border);
   }
-  .addon-row { display: flex; align-items: center; justify-content: space-between; padding: .6rem 0; border-bottom: 1px solid var(--bg); }
-  .addon-name { font-size: .88rem; font-weight: 600; color: var(--ink); }
-  .addon-price { font-size: .78rem; color: var(--ink-soft); margin-top: .1rem; }
-  .addon-qty { display: flex; align-items: center; gap: .5rem; }
+  .addons-sub { font-size: .8rem; color: var(--ink-faint); margin-bottom: .5rem; }
+  .addon-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .6rem 0; border-bottom: 1px solid var(--bg); }
+  .addon-name { font-size: .95rem; font-weight: 600; color: var(--ink); }
+  .addon-price { font-size: .82rem; color: var(--ink-soft); margin-top: .1rem; }
+  .addon-qty { display: flex; align-items: center; gap: .35rem; flex-shrink: 0; }
   .qty-btn {
-    width: 28px; height: 28px; border-radius: 50%;
+    width: var(--tap); height: var(--tap); border-radius: 50%;
     border: 1.5px solid var(--border); background: var(--surface);
-    color: var(--ink-soft); font-size: 1rem; font-weight: 600;
+    color: var(--ink); font-size: 1.25rem; font-weight: 600; line-height: 1;
     cursor: pointer; display: flex; align-items: center; justify-content: center;
-    transition: all .15s;
+    transition: all .15s; font-family: var(--font-body);
   }
-  .qty-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .qty-num { font-size: .95rem; font-weight: 600; min-width: 22px; text-align: center; }
+  .qty-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .qty-btn:disabled { opacity: .3; cursor: not-allowed; }
+  .qty-num { font-size: 1rem; font-weight: 700; min-width: 24px; text-align: center; }
 
   /* ── Summary ── */
-  .summary-table { width: 100%; font-size: .9rem; border-collapse: collapse; }
-  .summary-table td { padding: .45rem 0; }
-  .summary-table td:last-child { text-align: right; font-weight: 500; }
+  .summary-table { width: 100%; font-size: .92rem; border-collapse: collapse; }
+  .summary-table td { padding: .45rem 0; vertical-align: top; }
+  .summary-table td:last-child { text-align: right; font-weight: 500; padding-left: .75rem; white-space: nowrap; }
+  .summary-table .free { color: var(--accent); font-weight: 700; }
+  .summary-table .muted td { color: var(--ink-faint); font-size: .85rem; }
   .summary-divider { border-top: 1px solid var(--border); }
-  .summary-total td { font-weight: 700; font-size: 1rem; padding-top: .65rem; }
+  .summary-total td { font-weight: 700; font-size: 1.05rem; padding-top: .65rem; }
 
   /* ── Alerts ── */
-  .alert { padding: .8rem 1rem; border-radius: var(--radius); font-size: .88rem; margin-bottom: 1rem; display: none; line-height: 1.5; }
+  .alert { padding: .8rem 1rem; border-radius: var(--radius); font-size: .9rem; margin-bottom: 1rem; display: none; line-height: 1.5; }
   .alert.show { display: block; }
   .alert-error   { background: var(--red-lt);   color: var(--red);    border: 1px solid #ffc8ca; }
   .alert-success { background: var(--accent-lt); color: var(--accent); border: 1px solid #b7e4c7; }
   .alert-info    { background: var(--amber-lt);  color: #7d5a00;       border: 1px solid #f4d58d; }
+  .alert .link-btn { background: none; border: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0; }
 
   /* ── Buttons ── */
   .btn-primary {
-    display: block; width: 100%; padding: 1rem;
+    display: block; width: 100%; padding: 1rem; min-height: 52px;
     background: var(--ink); color: #fff; border: none; border-radius: var(--radius);
-    font-family: var(--font-body); font-size: 1rem; font-weight: 600;
+    font-family: var(--font-body); font-size: 1.05rem; font-weight: 600;
     cursor: pointer; letter-spacing: .02em; transition: background .15s, transform .1s;
   }
   .btn-primary:hover:not(:disabled) { background: var(--accent); }
@@ -215,13 +248,14 @@
   .btn-primary.inquiry { background: #7d5a00; }
   .btn-primary.inquiry:hover:not(:disabled) { background: #5a3f00; }
   .btn-check {
-    display: block; width: 100%; padding: .75rem;
+    display: block; width: 100%; padding: .75rem; min-height: var(--tap);
     background: var(--surface); color: var(--accent);
     border: 1.5px solid var(--accent); border-radius: var(--radius);
-    font-family: var(--font-body); font-size: .9rem; font-weight: 600;
-    cursor: pointer; margin-top: .75rem; transition: all .15s;
+    font-family: var(--font-body); font-size: 1rem; font-weight: 600;
+    cursor: pointer; margin-top: 1rem; transition: all .15s;
   }
-  .btn-check:hover { background: var(--accent-lt); }
+  .btn-check:hover:not(:disabled) { background: var(--accent-lt); }
+  .btn-check:disabled { opacity: .45; cursor: not-allowed; }
 
   .spinner {
     display: inline-block; width: 16px; height: 16px;
@@ -229,6 +263,7 @@
     border-radius: 50%; animation: spin .6s linear infinite;
     vertical-align: middle; margin-right: .4rem;
   }
+  .spinner.dark { border-color: rgba(45,106,79,.25); border-top-color: var(--accent); }
   @keyframes spin { to { transform: rotate(360deg); } }
 
   /* ── Confirmation ── */
@@ -236,14 +271,23 @@
   .confirmation.show { display: block; }
   .confirm-icon { font-size: 3.5rem; margin-bottom: 1rem; }
   .confirm-title { font-family: var(--font-head); font-size: 1.8rem; font-weight: 700; color: var(--accent); margin-bottom: .5rem; }
-  .confirm-id { font-size: .85rem; color: var(--ink-faint); margin-bottom: 1.5rem; }
-  .confirm-detail { background: var(--bg); border-radius: var(--radius); padding: 1.25rem; text-align: left; margin-bottom: 1.5rem; font-size: .9rem; line-height: 1.8; }
+  .confirm-id { font-size: .9rem; color: var(--ink-faint); margin-bottom: 1.5rem; }
+  .confirm-detail { background: var(--bg); border-radius: var(--radius); padding: 1.25rem; text-align: left; margin-bottom: 1.5rem; font-size: .92rem; line-height: 1.8; overflow-wrap: anywhere; }
   .btn-pay { display: inline-block; padding: .9rem 2rem; background: var(--accent); color: #fff; border-radius: var(--radius); font-weight: 600; font-size: 1rem; text-decoration: none; transition: background .15s; margin-bottom: .75rem; }
   .btn-pay:hover { background: #1b4332; }
-  .pay-note { font-size: .78rem; color: var(--ink-faint); }
+  .pay-note { font-size: .82rem; color: var(--ink-faint); }
 
   .section-disabled { opacity: .42; pointer-events: none; transition: opacity .3s; }
   .section-enabled  { opacity: 1;   pointer-events: auto; transition: opacity .3s; }
+
+  /* ── Phones / narrow iframe (the widget is ~370px wide even on desktop) ── */
+  @media(max-width:520px) {
+    body { padding: 1.25rem .5rem 3rem; }
+    .card { padding: 1.25rem 1rem; }
+    .packages-grid { grid-template-columns: 1fr; }
+    .pkg-card { text-align: left; padding: .9rem 1rem; }
+    .pkg-card .pkg-top, .pkg-card .pkg-bottom { justify-content: flex-start; }
+  }
 </style>
 </head>
 <body>
@@ -251,93 +295,94 @@
 
   <div class="widget-head">
     <h1>Book Your Rental</h1>
-
+    <p>Delivered Wednesday evening, picked up Sunday afternoon.<br>Delivery &amp; pickup are free.</p>
   </div>
-
-  <div id="alertError"   class="alert alert-error"></div>
-  <div id="alertSuccess" class="alert alert-success"></div>
-  <div id="alertInfo"    class="alert alert-info"></div>
 
   <div id="bookingForm">
 
     <!-- Step 1: Dates & Times -->
-    <div class="card">
-      <div class="card-title"><span class="step-num">1</span> Choose Your Dates &amp; Times</div>
+    <section class="card" id="datesSection" aria-labelledby="step1Title">
+      <h2 class="card-title" id="step1Title"><span class="step-num">1</span> Pick Your Weekend</h2>
 
       <div class="form-field">
-        <label>When do you want your order delivered to your house?</label>
+        <span class="field-label" id="deliveryLabel">Delivery day (Wednesdays)</span>
         <div class="date-grid-wrap">
-          <div class="date-display" id="deliveryDisplay" onclick="toggleCal('delivery')">
-            <span id="deliveryDisplayText" class="placeholder">Select a Thursday…</span>
-            <span class="chevron">▾</span>
-          </div>
+          <button type="button" class="date-display" id="deliveryDisplay" onclick="toggleCal('delivery')"
+                  aria-haspopup="true" aria-expanded="false" aria-labelledby="deliveryLabel deliveryDisplayText">
+            <span id="deliveryDisplayText" class="placeholder">Select a Wednesday…</span>
+            <span class="chevron" aria-hidden="true">▾</span>
+          </button>
           <div class="cal-popup" id="deliveryCal"></div>
         </div>
-
+        <div class="field-hint" id="nextOpenHint"></div>
       </div>
 
       <div class="form-field" id="deliverySlotWrap" style="display:none;">
-        <label>Preferred delivery time window</label>
-        <div class="slots-grid" id="deliverySlots"></div>
+        <span class="field-label">Delivery time window</span>
+        <div class="slots-grid" id="deliverySlots" role="group" aria-label="Delivery time window"></div>
       </div>
 
       <div class="form-field" style="margin-top:1.1rem;" id="pickupDateField">
-        <label>Your pickup date</label>
+        <span class="field-label">Pickup day</span>
         <div id="pickupDateLocked" style="display:none;">
-          <div style="padding:.65rem .9rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);font-size:.95rem;color:var(--ink);display:flex;align-items:center;gap:.5rem;">
+          <div style="padding:.7rem .9rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);font-size:16px;color:var(--ink);display:flex;align-items:center;gap:.5rem;">
             <span id="pickupLockedText" style="font-weight:600;"></span>
             <span style="margin-left:auto;font-size:.75rem;color:var(--accent);font-weight:600;background:var(--accent-lt);padding:.2rem .6rem;border-radius:999px;">Auto-set</span>
           </div>
         </div>
-        <div id="pickupDatePlaceholder" style="padding:.65rem .9rem;border:1px dashed var(--border);border-radius:var(--radius);font-size:.9rem;color:var(--ink-faint);">
-          Select a delivery date above — your pickup Sunday will be set automatically.
+        <div id="pickupDatePlaceholder" style="padding:.7rem .9rem;border:1px dashed var(--border);border-radius:var(--radius);font-size:.9rem;color:var(--ink-faint);">
+          Pick a delivery Wednesday and we'll pick up that Sunday.
         </div>
-
       </div>
 
       <div class="form-field" id="pickupSlotWrap" style="display:none;">
-        <label>Preferred pickup time window</label>
-        <div class="slots-grid" id="pickupSlots"></div>
+        <span class="field-label">Pickup time window</span>
+        <div class="slots-grid" id="pickupSlots" role="group" aria-label="Pickup time window"></div>
       </div>
 
-      <button class="btn-check" id="checkAvailBtn" onclick="checkAvailability()" disabled>
-        Check Availability →
-      </button>
-    </div>
+      <div id="step1Status" class="step-status" role="status" aria-live="polite"></div>
 
-    <!-- Step 2: Packages -->
-    <div class="card section-disabled" id="packagesSection">
-      <div class="card-title"><span class="step-num">2</span> Choose Your Package</div>
+      <button type="button" class="btn-check" id="continueBtn" onclick="continueFromDates()" disabled>
+        Continue to Packages →
+      </button>
+    </section>
+
+    <!-- Step 2: Packages (visible and selectable from the start, so prices are never hidden) -->
+    <section class="card" id="packagesSection" aria-labelledby="step2Title">
+      <h2 class="card-title" id="step2Title"><span class="step-num">2</span> Choose Your Package</h2>
+      <p class="rent-note">Prices cover the whole weekend. <strong>Free delivery &amp; pickup.</strong></p>
 
       <div class="packages-grid" id="packagesGrid"></div>
-      <div class="addons-title">A La Carte Add-Ons</div>
+      <div class="addons-title">À La Carte Add-Ons</div>
+      <p class="addons-sub">Need a little more? Add it to any package.</p>
       <div id="addonsContainer"></div>
-    </div>
+    </section>
 
     <!-- Step 3: Details -->
-    <div class="card section-disabled" id="detailsSection">
-      <div class="card-title"><span class="step-num">3</span> Your Details</div>
+    <section class="card section-disabled" id="detailsSection" aria-labelledby="step3Title">
+      <h2 class="card-title" id="step3Title"><span class="step-num">3</span> Your Details</h2>
       <div id="inquiryNote" class="alert alert-info" style="display:none;">
         Tell us what you need below and we'll follow up with a custom quote!
       </div>
       <div class="form-row">
         <div class="form-field">
           <label for="customerName">First &amp; Last Name *</label>
-          <input type="text" id="customerName" placeholder="Jane Smith">
+          <input type="text" id="customerName" placeholder="Jane Smith" autocomplete="name" autocapitalize="words">
         </div>
         <div class="form-field">
           <label for="phone">Phone *</label>
-          <input type="tel" id="phone" placeholder="812-555-0000">
+          <input type="tel" id="phone" placeholder="812-555-0000" autocomplete="tel" inputmode="tel">
         </div>
       </div>
       <div class="form-field">
         <label for="email">Email Address *</label>
-        <input type="email" id="email" placeholder="you@email.com">
+        <input type="email" id="email" placeholder="you@email.com" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false">
       </div>
       <div class="form-field" id="addressField">
         <label for="address">Delivery Address *</label>
+        <!-- autocomplete="off" is required here: Google Places suggestions handle address entry -->
         <input type="text" id="address" placeholder="123 Main St, Evansville, IN 47714" autocomplete="off" onblur="validateAddress()">
-        <div class="field-hint" id="addressHint"></div>
+        <div class="field-hint" id="addressHint" aria-live="polite"></div>
       </div>
       <div class="form-field">
         <label for="notes" id="notesLabel">Notes (optional)</label>
@@ -348,11 +393,11 @@
         <label for="website">Leave this blank</label>
         <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
       </div>
-    </div>
+    </section>
 
     <!-- Step 4: Summary -->
-    <div class="card section-disabled" id="summarySection">
-      <div class="card-title"><span class="step-num">4</span> <span id="summaryTitle">Order Summary</span></div>
+    <section class="card section-disabled" id="summarySection" aria-labelledby="step4Title">
+      <h2 class="card-title" id="step4Title"><span class="step-num">4</span> <span id="summaryTitle">Order Summary</span></h2>
       <table class="summary-table">
         <tbody id="summaryBody"></tbody>
         <tfoot>
@@ -362,44 +407,45 @@
           </tr>
         </tfoot>
       </table>
-      <p id="paymentNote" style="font-size:.78rem;color:var(--ink-faint);margin-top:.75rem;line-height:1.5;">
-        You'll be redirected to Square to complete payment after submitting. Your booking isn't confirmed until payment is received.
+      <p id="paymentNote" style="font-size:.82rem;color:var(--ink-faint);margin-top:.75rem;line-height:1.5;">
+        Next, you'll pay securely on Square. Your weekend is reserved once payment goes through.
       </p>
 
       <!-- Rental Agreement Checkbox -->
       <div id="agreementWrap" style="margin-top:1.1rem;padding:1rem;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius);">
-        <label style="display:flex;align-items:flex-start;gap:.75rem;cursor:pointer;text-transform:none;letter-spacing:0;font-size:.88rem;font-weight:400;color:var(--ink);line-height:1.5;">
+        <label style="display:flex;align-items:flex-start;gap:.75rem;cursor:pointer;text-transform:none;letter-spacing:0;font-size:.92rem;font-weight:400;color:var(--ink);line-height:1.5;margin:0;">
           <input type="checkbox" id="agreementCheck" onchange="onAgreementChange()"
-            style="width:18px;height:18px;margin-top:2px;flex-shrink:0;accent-color:var(--accent);cursor:pointer;">
+            style="width:22px;height:22px;margin-top:1px;flex-shrink:0;accent-color:var(--accent);cursor:pointer;">
           <span>
             I have read and agree to the
-            <a href="https://drive.google.com/file/d/1urrGMjXmOzw0cKKadfeufW2svPCOnCXo/view?usp=share_link" target="_blank"
-              style="color:var(--accent);font-weight:600;text-decoration:underline;">
-              Yard Sale Supply Co. Rental Agreement
-            </a>
-            , including the damage fee policy, delivery &amp; pickup terms, and renter responsibilities.
+            <a href="https://drive.google.com/file/d/1urrGMjXmOzw0cKKadfeufW2svPCOnCXo/view?usp=share_link" target="_blank" rel="noopener"
+              style="color:var(--accent);font-weight:600;text-decoration:underline;">Yard Sale Supply Co. Rental Agreement</a>,
+            including the damage fee policy, delivery &amp; pickup terms, and renter responsibilities.
             <span style="color:var(--red);font-weight:700;"> *</span>
           </span>
         </label>
-        <div id="agreementError" style="display:none;font-size:.8rem;color:var(--red);margin-top:.4rem;padding-left:1.65rem;">
-          ⚠ You must read and agree to the Rental Agreement before booking.
+        <div id="agreementError" style="display:none;font-size:.82rem;color:var(--red);margin-top:.4rem;padding-left:2.1rem;">
+          ⚠ Please check the box to agree to the Rental Agreement.
         </div>
       </div>
-      <br>
-      <button class="btn-primary" id="submitBtn" onclick="handleSubmit()" disabled>
+
+      <!-- Errors show right above the button, where the customer is looking -->
+      <div id="submitError" class="alert alert-error" role="alert" style="margin-top:1rem;"></div>
+
+      <button type="button" class="btn-primary" id="submitBtn" onclick="handleSubmit()" disabled style="margin-top:1rem;">
         Book &amp; Proceed to Payment →
       </button>
-    </div>
+    </section>
 
   </div><!-- /bookingForm -->
 
   <!-- Confirmation -->
-  <div class="card confirmation" id="confirmationScreen">
+  <div class="card confirmation" id="confirmationScreen" role="status" aria-live="polite">
     <div class="confirm-icon" id="confirmIcon">✅</div>
     <div class="confirm-title" id="confirmTitle">Booking Received!</div>
     <div class="confirm-id" id="confirmId"></div>
     <div class="confirm-detail" id="confirmDetail"></div>
-    <a href="#" class="btn-pay" id="confirmPayBtn" target="_blank" style="display:none;">Complete Payment on Square →</a>
+    <a href="#" class="btn-pay" id="confirmPayBtn" target="_top" style="display:none;">Complete Payment on Square →</a>
     <div class="pay-note" id="confirmNote" style="margin-top:.75rem;">You'll receive a confirmation email once payment is complete.</div>
   </div>
 
@@ -409,35 +455,35 @@
 // ── CONFIG ───────────────────────────────────────────────────────────
 const APPS_SCRIPT_URL    = "https://script.google.com/macros/s/AKfycbwTtCYIyOX6qTiRcXccqghZSN8-9SPaWaFiDHWCKs3mKFx2xQquor0-ocTtqX19BE96lA/exec";
 const RECAPTCHA_SITE_KEY = "6LeT4tQsAAAAAORSP7zCJMbODkKtAdkvBISq0bxm";
-// Get your reCAPTCHA v3 key at: https://www.google.com/recaptcha/admin/create
-// Choose reCAPTCHA v3, add domain: book.yardsalesupplyco.com
+const CONTACT_EMAIL      = "info@yardsalesupplyco.com";
+const MONTHS_AHEAD       = 12;   // how far ahead customers can book (rolling — no hard end date)
+const LEAD_DAYS          = 2;    // earliest booking = today + this many days
+const MAX_ADDON_QTY      = 20;
 
 // ── PACKAGES ─────────────────────────────────────────────────────────
+// Prices and contents must match PACKAGE_PRICES / PACKAGE_ITEMS in the Apps Script,
+// which is what actually sets the Square charge.
 const PACKAGES = [
-  { id:"small",  size:"Small",  name:"The Closet Cleanse",       icon:"👚", includes:"4 folding tables (6ft) · 1 clothing rack · 2 yard signs (18\"×12\" w/ stakes)",  price:59,  custom:false },
-  { id:"medium", size:"Medium", name:"The Mid-Life Purge",        icon:"📦", includes:"6 folding tables (6ft) · 2 clothing racks · 3 yard signs (18\"×12\" w/ stakes)", price:79,  custom:false },
-  { id:"large",  size:"Large",  name:"The Full House Heave-Ho",   icon:"🏠", includes:"8 folding tables (6ft) · 3 clothing racks · 4 yard signs (18\"×12\" w/ stakes)", price:99,  custom:false },
+  { id:"small",  size:"Small",  name:"The Closet Cleanse",        icon:"👚", tables:4, racks:1, signs:2, canopies:0, price:69,  custom:false },
+  { id:"medium", size:"Medium", name:"The Mid-Life Purge",        icon:"📦", tables:6, racks:2, signs:3, canopies:0, price:89,  custom:false },
+  { id:"large",  size:"Large",  name:"The Full House Heave-Ho",   icon:"🏠", tables:8, racks:3, signs:4, canopies:1, price:119, custom:false },
   { id:"custom", size:"Custom", name:"I Mean, idk Where to Start",icon:"🤷", includes:"HOA sale? Church rummage? Tell us what you're thinking.", price:null, custom:true },
 ];
 
-const TABLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="20" height="20" style="vertical-align:middle;display:inline-block;">
-  <!-- tabletop -->
+const TABLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="20" height="20" style="vertical-align:middle;display:inline-block;" aria-hidden="true">
   <rect x="2" y="10" width="28" height="4" rx="1.5" fill="#2d6a4f"/>
-  <!-- center leg -->
   <rect x="14.5" y="14" width="3" height="5" fill="#2d6a4f"/>
-  <!-- left leg -->
   <rect x="5" y="19" width="2.5" height="7" rx="1" fill="#2d6a4f"/>
-  <!-- right leg -->
   <rect x="24.5" y="19" width="2.5" height="7" rx="1" fill="#2d6a4f"/>
-  <!-- crossbar -->
   <rect x="5" y="19" width="22" height="2.5" rx="1" fill="#2d6a4f"/>
 </svg>`;
 
+// Add-on prices must match ADDON_PRICES in the Apps Script.
 const ADDONS = [
-  { id:"addon_table",  name:"Extra 6ft Table",              icon:TABLE_SVG, price:10 },
-  { id:"addon_rack",   name:"Extra Clothing Rack",           icon:"👕", price:10 },
-  { id:"addon_canopy", name:"EZ-Up Canopy",                  icon:"⛺", price:15 },
-  { id:"addon_sign",   name:"Yard Sign (18\"×12\" w/ stakes)",    icon:"🪧", price:5  },
+  { id:"addon_table",  name:"Extra 6ft Table",               short:"table",          icon:TABLE_SVG, price:12 },
+  { id:"addon_rack",   name:"Extra Clothing Rack",           short:"clothing rack",  icon:"👕", price:12 },
+  { id:"addon_canopy", name:"EZ-Up Canopy",                  short:"canopy",         icon:"⛺", price:20 },
+  { id:"addon_sign",   name:"Yard Sign (18\"×12\" w/ stakes)", short:"yard sign",    icon:"🪧", price:5  },
 ];
 
 const DELIVERY_SLOTS = ["4:00–5:00 PM","5:00–6:00 PM","6:00–7:00 PM"];
@@ -451,29 +497,41 @@ let selPackage      = null;
 let addonQtys       = {};  ADDONS.forEach(a => addonQtys[a.id] = 0);
 let slotBookings    = {};  // key: "YYYY-MM-DD||SlotLabel" → count
 let blockedRanges   = [];  // [{ start: "YYYY-MM-DD", end: "YYYY-MM-DD" }]
-let CAL = {
-  delivery: { month:0, year:0 },
-  pickup:   { month:0, year:0 },
-};
+let availState      = "idle";   // idle | loading | ok | error
+let availError      = "";
+let availReq        = 0;
+let CAL = { delivery: { month:0, year:0 } };
+
+// ── HELPERS ───────────────────────────────────────────────────────────
+// Local-time date string (toISOString() converts to UTC and can shift the day)
+function toStr(d) {
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function fromStr(s) { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d, 12); }
+function fmtDate(str, long) {
+  return fromStr(str).toLocaleDateString("en-US",{weekday:long?"long":"short",month:"short",day:"numeric"});
+}
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+function money(n) { return "$" + n.toFixed(2); }
+function monthIndex(y, m) { return y*12 + m; }
+function enableSection(id, on=true) {
+  const el = document.getElementById(id);
+  el.classList.toggle("section-disabled", !on);
+  el.classList.toggle("section-enabled", on);
+}
+function scrollToEl(el) { setTimeout(() => el.scrollIntoView({ behavior:"smooth", block:"start" }), 150); }
 
 // ── CALENDAR ──────────────────────────────────────────────────────────
-function initCals() {
+function calBounds() {
   const n = new Date();
-  CAL.delivery.month = n.getMonth();
-  CAL.delivery.year  = n.getFullYear();
-  // Fetch blocked dates from sheet so calendar can grey them out
-  fetch(APPS_SCRIPT_URL + "?action=getBlockedDates")
-    .then(r => r.json())
-    .then(data => {
-      if (data.success && data.blockedRanges) blockedRanges = data.blockedRanges;
-      renderCal("delivery");
-    })
-    .catch(() => renderCal("delivery"));
+  const min = monthIndex(n.getFullYear(), n.getMonth());
+  return { min, max: min + MONTHS_AHEAD };
 }
 
-function isAllowed(date, type) {
-  if (date.getDay() !== 4) return false; // Thursdays only
-  // Check if this Thursday falls within any blocked range
+function isAllowed(date) {
+  if (date.getDay() !== 3) return false; // Wednesdays only
   const str = toStr(date);
   for (const range of blockedRanges) {
     if (str >= range.start && str <= range.end) return false;
@@ -482,11 +540,44 @@ function isAllowed(date, type) {
 }
 
 function isPast(date) {
-  const cut = new Date(); cut.setHours(0,0,0,0); cut.setDate(cut.getDate()+2);
+  const cut = new Date(); cut.setHours(0,0,0,0); cut.setDate(cut.getDate()+LEAD_DAYS);
   return date < cut;
 }
 
-function toStr(date) { return date.toISOString().split("T")[0]; }
+function isBookable(date) { return isAllowed(date) && !isPast(date); }
+
+function firstOpenDate() {
+  const d = new Date(); d.setHours(12,0,0,0);
+  const { max } = calBounds();
+  while (monthIndex(d.getFullYear(), d.getMonth()) <= max) {
+    if (isBookable(d)) return new Date(d);
+    d.setDate(d.getDate()+1);
+  }
+  return null;
+}
+
+function initCals() {
+  const n = new Date();
+  CAL.delivery.month = n.getMonth();
+  CAL.delivery.year  = n.getFullYear();
+  fetch(APPS_SCRIPT_URL + "?action=getBlockedDates")
+    .then(r => r.json())
+    .then(data => { if (data.success && data.blockedRanges) blockedRanges = data.blockedRanges; })
+    .catch(() => {})
+    .finally(() => {
+      // Open the calendar on the first month that actually has an open Wednesday
+      const first = firstOpenDate();
+      const hint  = document.getElementById("nextOpenHint");
+      if (first) {
+        CAL.delivery.month = first.getMonth();
+        CAL.delivery.year  = first.getFullYear();
+        if (!selDeliveryDate) hint.textContent = "Next open weekend: " + fmtDate(toStr(first));
+      } else {
+        hint.textContent = "No open weekends right now. Email " + CONTACT_EMAIL + " and we'll help.";
+      }
+      renderCal("delivery");
+    });
+}
 
 function renderCal(type) {
   const {month, year} = CAL[type];
@@ -494,288 +585,319 @@ function renderCal(type) {
   const DOWS   = ["Su","Mo","Tu","We","Th","Fr","Sa"];
   const first  = new Date(year, month, 1).getDay();
   const days   = new Date(year, month+1, 0).getDate();
-  const today  = new Date(); today.setHours(0,0,0,0);
+  const { min, max } = calBounds();
+  const idx = monthIndex(year, month);
 
-  let html = `<div class="cal-header">
-    <button class="cal-nav" onclick="navCal('${type}',-1,event)">‹</button>
-    <span class="cal-month">${MONTHS[month]} ${year}</span>
-    <button class="cal-nav" onclick="navCal('${type}',1,event)">›</button>
-  </div><div class="cal-grid">
-  ${DOWS.map(d=>`<div class="cal-dow">${d}</div>`).join("")}
-  ${Array(first).fill('<div class="cal-day empty"></div>').join("")}`;
-
+  let openCount = 0;
+  let cells = "";
   for (let d=1; d<=days; d++) {
-    const date = new Date(year, month, d);
+    const date = new Date(year, month, d, 12);
     const str  = toStr(date);
-    const ok   = isAllowed(date, type);
-    const past = isPast(date);
-    const sel  = (type==="delivery"&&selDeliveryDate===str)||(type==="pickup"&&selPickupDate===str);
-    let cls = "cal-day" + (past||!ok ? " unavailable" : sel ? " selected" : " available");
-    const click = (!past&&ok) ? `onclick="selectDate('${type}','${str}')"` : "";
-    html += `<div class="${cls}" ${click}>${d}</div>`;
+    if (isBookable(date)) {
+      openCount++;
+      const sel = selDeliveryDate===str;
+      cells += `<button type="button" class="cal-day available${sel?" selected":""}" aria-pressed="${sel}"
+                 aria-label="${esc(fmtDate(str,true))}" onclick="selectDate('${type}','${str}')">${d}</button>`;
+    } else {
+      cells += `<span class="cal-day unavailable" aria-hidden="true">${d}</span>`;
+    }
   }
-  html += "</div>";
-  document.getElementById(type+"Cal").innerHTML = html;
+
+  document.getElementById(type+"Cal").innerHTML = `
+    <div class="cal-header">
+      <button type="button" class="cal-nav" aria-label="Previous month" onclick="navCal('${type}',-1,event)" ${idx<=min?"disabled":""}>‹</button>
+      <span class="cal-month">${MONTHS[month]} ${year}</span>
+      <button type="button" class="cal-nav" aria-label="Next month" onclick="navCal('${type}',1,event)" ${idx>=max?"disabled":""}>›</button>
+    </div>
+    <div class="cal-grid">
+      ${DOWS.map(d=>`<div class="cal-dow">${d}</div>`).join("")}
+      ${Array(first).fill('<span class="cal-day empty"></span>').join("")}
+      ${cells}
+    </div>
+    ${openCount ? "" : `<div class="cal-empty-note">No open Wednesdays this month — tap › to see more.</div>`}`;
 }
 
 function navCal(type, dir, event) {
-  event.stopPropagation(); // prevent the document click handler from closing the popup
-  CAL[type].month += dir;
-  if (CAL[type].month>11){CAL[type].month=0; CAL[type].year++;}
-  if (CAL[type].month<0) {CAL[type].month=11;CAL[type].year--;}
-  // Cap at December 2027
-  if (CAL[type].year > 2027) { CAL[type].year = 2027; CAL[type].month = 11; }
+  event.stopPropagation(); // keep the popup open (the clicked button gets re-rendered)
+  const { min, max } = calBounds();
+  const next = Math.min(max, Math.max(min, monthIndex(CAL[type].year, CAL[type].month) + dir));
+  CAL[type].year  = Math.floor(next/12);
+  CAL[type].month = next % 12;
   renderCal(type);
-  // Keep popup open after month navigation
-  document.getElementById(type+"Cal").classList.add("open");
-  document.getElementById(type+"Display").classList.add("open");
+  setCalOpen(type, true);
+}
+
+function setCalOpen(type, open) {
+  document.getElementById(type+"Cal").classList.toggle("open", open);
+  const disp = document.getElementById(type+"Display");
+  disp.classList.toggle("open", open);
+  disp.setAttribute("aria-expanded", open);
 }
 
 function toggleCal(type) {
-  const popup = document.getElementById(type+"Cal");
-  const disp  = document.getElementById(type+"Display");
-  const open  = popup.classList.contains("open");
-  document.querySelectorAll(".cal-popup").forEach(p=>p.classList.remove("open"));
-  document.querySelectorAll(".date-display").forEach(d=>d.classList.remove("open"));
-  if (!open) { popup.classList.add("open"); disp.classList.add("open"); }
-}
-
-function selectDate(type, str) {
-  const d = new Date(str+"T12:00:00");
-  const label = d.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
-  if (type==="delivery") {
-    selDeliveryDate=str; selDeliverySlot=null;
-    document.getElementById("deliveryDisplayText").textContent=label;
-    document.getElementById("deliveryDisplayText").classList.remove("placeholder");
-    document.getElementById("deliveryCal").classList.remove("open");
-    document.getElementById("deliveryDisplay").classList.remove("open");
-    renderCal("delivery");
-    renderSlots("delivery");
-
-    // Auto-calculate pickup Sunday (always Thursday + 3 days)
-    const pickupDate = new Date(d);
-    pickupDate.setDate(pickupDate.getDate() + 3);
-    selPickupDate = toStr(pickupDate);
-    selPickupSlot = null;
-    const pickupLabel = pickupDate.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
-    document.getElementById("pickupLockedText").textContent = pickupLabel;
-    document.getElementById("pickupDateLocked").style.display = "block";
-    document.getElementById("pickupDatePlaceholder").style.display = "none";
-    renderSlots("pickup");
-
-    // Reset availability confirmation if dates change after it was already confirmed
-    resetAvailabilityConfirmation();
-  }
-  checkReady();
-}
-
-function resetAvailabilityConfirmation() {
-  // Reset the check button back to its original state
-  const btn = document.getElementById("checkAvailBtn");
-  btn.innerHTML = "Check Availability →";
-  btn.style.background = "";
-  btn.style.color = "";
-  btn.style.borderColor = "";
-
-  // Hide success banner
-  document.getElementById("alertSuccess").classList.remove("show");
-
-  // Lock packages section back down and clear selections
-  const pkgSection = document.getElementById("packagesSection");
-  pkgSection.classList.remove("section-enabled");
-  pkgSection.classList.add("section-disabled");
-  document.getElementById("packagesGrid").innerHTML = "";
-  document.getElementById("addonsContainer").innerHTML = "";
-  selPackage = null;
-  ADDONS.forEach(a => addonQtys[a.id] = 0);
-
-  // Lock details and summary back down
-  ["detailsSection","summarySection"].forEach(id => {
-    const el = document.getElementById(id);
-    el.classList.remove("section-enabled");
-    el.classList.add("section-disabled");
-  });
-  document.getElementById("submitBtn").disabled = true;
-  document.getElementById("summaryBody").innerHTML = "";
-  document.getElementById("summaryTotal").textContent = "$0.00";
-  // Reset agreement checkbox
-  document.getElementById("agreementCheck").checked = false;
-  onAgreementChange();
+  setCalOpen(type, !document.getElementById(type+"Cal").classList.contains("open"));
 }
 
 document.addEventListener("click", e => {
-  if (!e.target.closest(".date-grid-wrap")) {
-    document.querySelectorAll(".cal-popup").forEach(p=>p.classList.remove("open"));
-    document.querySelectorAll(".date-display").forEach(d=>d.classList.remove("open"));
-  }
+  if (!e.target.closest(".date-grid-wrap")) setCalOpen("delivery", false);
 });
+document.addEventListener("keydown", e => { if (e.key === "Escape") setCalOpen("delivery", false); });
 
-// ── TIME SLOTS ────────────────────────────────────────────────────────
+function selectDate(type, str) {
+  if (type !== "delivery") return;
+  selDeliveryDate = str; selDeliverySlot = null;
+  const t = document.getElementById("deliveryDisplayText");
+  t.textContent = fmtDate(str, true);
+  t.classList.remove("placeholder");
+  document.getElementById("nextOpenHint").textContent = "";
+  setCalOpen("delivery", false);
+  renderCal("delivery");
+
+  // Pickup is always the Sunday after (Wednesday + 4 days)
+  const pickup = fromStr(str); pickup.setDate(pickup.getDate()+4);
+  selPickupDate = toStr(pickup); selPickupSlot = null;
+  document.getElementById("pickupLockedText").textContent = fmtDate(selPickupDate, true);
+  document.getElementById("pickupDateLocked").style.display = "block";
+  document.getElementById("pickupDatePlaceholder").style.display = "none";
+
+  // Package and add-on choices are kept when the date changes
+  loadAvailability();
+  updateSummary();
+}
+
+// ── AVAILABILITY ──────────────────────────────────────────────────────
+// Checked as soon as a date is picked, so "spots left" on the time buttons is real.
+async function loadAvailability() {
+  const reqId = ++availReq;
+  availState = "loading"; availError = "";
+  renderSlots("delivery"); renderSlots("pickup"); updateStep1();
+  try {
+    const url  = `${APPS_SCRIPT_URL}?action=checkAvailability&deliveryDate=${encodeURIComponent(selDeliveryDate)}&pickupDate=${encodeURIComponent(selPickupDate)}`;
+    const res  = await fetch(url);
+    const data = await res.json();
+    if (reqId !== availReq) return;       // a newer date was picked meanwhile
+    if (!data.success) {
+      availState = "error";
+      availError = data.error || "Those dates aren't available. Please pick another Wednesday.";
+    } else {
+      slotBookings = data.slotBookings || {};
+      availState = "ok";
+      if (selDeliverySlot && slotsLeft(selDeliveryDate, selDeliverySlot) <= 0) selDeliverySlot = null;
+      if (selPickupSlot   && slotsLeft(selPickupDate,   selPickupSlot)   <= 0) selPickupSlot   = null;
+    }
+  } catch (e) {
+    if (reqId !== availReq) return;
+    availState = "error";
+    availError = "We couldn't check availability just now. Check your connection and try again.";
+  }
+  renderSlots("delivery"); renderSlots("pickup"); updateStep1(); updateSummary();
+}
+
+function slotsLeft(date, label) { return MAX_PER_SLOT - (slotBookings[`${date}||${label}`] || 0); }
+
+function datesReady() {
+  return !!(selDeliveryDate && selDeliverySlot && selPickupDate && selPickupSlot && availState === "ok");
+}
+
 function renderSlots(type) {
   const wrap   = document.getElementById(type+"SlotWrap");
   const grid   = document.getElementById(type+"Slots");
   const date   = type==="delivery" ? selDeliveryDate : selPickupDate;
   const labels = type==="delivery" ? DELIVERY_SLOTS  : PICKUP_SLOTS;
+  if (!date || availState === "error") { wrap.style.display = "none"; return; }
   wrap.style.display = "block";
+  if (availState === "loading") {
+    grid.innerHTML = `<div class="slots-loading"><span class="spinner dark"></span>Checking open times…</div>`;
+    return;
+  }
   grid.innerHTML = "";
   labels.forEach(label => {
-    const key   = `${date}||${label}`;
-    const used  = slotBookings[key]||0;
-    const left  = MAX_PER_SLOT - used;
-    const full  = left<=0;
-    const isSel = (type==="delivery"&&selDeliverySlot===label)||(type==="pickup"&&selPickupSlot===label);
+    const left  = slotsLeft(date, label);
+    const full  = left <= 0;
+    const isSel = (type==="delivery" ? selDeliverySlot : selPickupSlot) === label;
     const btn   = document.createElement("button");
+    btn.type      = "button";
     btn.className = "slot-btn"+(isSel?" selected":"");
     btn.disabled  = full;
-    btn.innerHTML = `${label}<span class="slot-avail">${full?"Full":left+" spot"+(left===1?"":"s")+" left"}</span>`;
-    btn.onclick   = () => { if(type==="delivery") selDeliverySlot=label; else selPickupSlot=label; renderSlots(type); checkReady(); };
+    btn.setAttribute("aria-pressed", isSel);
+    // Only call out scarcity when it's real
+    const note = full ? "Full" : left === 1 ? "Last spot!" : left < MAX_PER_SLOT ? `${left} spots left` : "Open";
+    btn.innerHTML = `${label}<span class="slot-avail">${note}</span>`;
+    btn.onclick   = () => {
+      if (type==="delivery") selDeliverySlot = label; else selPickupSlot = label;
+      renderSlots(type); updateStep1(); updateSummary();
+    };
     grid.appendChild(btn);
   });
 }
 
-function checkReady() {
-  const ok = selDeliveryDate && selDeliverySlot && selPickupDate && selPickupSlot;
-  clearMessages();
-  document.getElementById("checkAvailBtn").disabled = !ok;
+function updateStep1() {
+  const status = document.getElementById("step1Status");
+  const btn    = document.getElementById("continueBtn");
+  status.className = "step-status";
+  status.innerHTML = "";
+  if (availState === "error") {
+    status.innerHTML = `<div class="alert alert-error show" style="margin:0;">${esc(availError)}
+      <br><button type="button" class="link-btn" onclick="loadAvailability()">Try again</button></div>`;
+  } else if (datesReady()) {
+    status.className = "step-status ok";
+    status.textContent = `✓ You're set: delivery ${fmtDate(selDeliveryDate)} · ${selDeliverySlot}, pickup ${fmtDate(selPickupDate)} · ${selPickupSlot}`;
+  } else if (availState === "ok") {
+    const missing = [!selDeliverySlot && "delivery", !selPickupSlot && "pickup"].filter(Boolean).join(" and ");
+    status.textContent = `Choose a ${missing} time window.`;
+  }
+  btn.disabled = !datesReady();
+  btn.textContent = selPackage ? "Continue →" : "Continue to Packages →";
 }
 
-// ── CHECK AVAILABILITY ────────────────────────────────────────────────
-async function checkAvailability() {
-  const btn = document.getElementById("checkAvailBtn");
-  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Checking…';
-  clearMessages();
-  try {
-    const url = `${APPS_SCRIPT_URL}?action=checkAvailability&deliveryDate=${selDeliveryDate}&pickupDate=${selPickupDate}`;
-    const res  = await fetch(url);
-    const data = await res.json();
-    if (!data.success) {
-      showError(data.error);
-      btn.innerHTML="Check Availability →"; btn.disabled=false;
-      return;
-    }
-    slotBookings = data.slotBookings||{};
-    renderSlots("delivery"); renderSlots("pickup");
-  } catch(e) {
-    slotBookings={};
-  }
-  // Success — show banner, enable packages, scroll down
-  showAvailabilitySuccess();
-  enableSection("packagesSection");
-  buildPackages(); buildAddons();
-  btn.innerHTML="✓ Availability Confirmed"; btn.disabled=false;
-  btn.style.background="var(--accent-lt)"; btn.style.color="var(--accent)"; btn.style.borderColor="var(--accent)";
-  // Auto-scroll to packages section after a short delay
-  setTimeout(() => {
-    document.getElementById("packagesSection").scrollIntoView({ behavior:"smooth", block:"start" });
-  }, 400);
+function continueFromDates() {
+  if (!datesReady()) return;
+  scrollToEl(document.getElementById(selPackage ? "detailsSection" : "packagesSection"));
 }
 
 // ── PACKAGES ──────────────────────────────────────────────────────────
+function pkgIncludes(p) {
+  if (p.custom) return p.includes;
+  const pl = (n, one, many) => `${n} ${n===1?one:many}`;
+  const parts = [
+    pl(p.tables,"folding table (6ft)","folding tables (6ft)"),
+    pl(p.racks,"clothing rack","clothing racks"),
+    pl(p.signs,"yard sign","yard signs") + ' (18"×12" w/ stakes)',
+  ];
+  if (p.canopies) parts.push(pl(p.canopies,"EZ-Up canopy (10×10)","EZ-Up canopies (10×10)"));
+  return parts.join(" · ");
+}
+
 function buildPackages() {
   const grid = document.getElementById("packagesGrid");
-  grid.innerHTML="";
+  grid.innerHTML = "";
   PACKAGES.forEach(pkg => {
-    const div = document.createElement("div");
-    div.className = "pkg-card"+(pkg.custom?" custom-card":"");
-    div.id = "pkg-"+pkg.id;
-    div.onclick = () => selectPackage(pkg.id);
-    div.innerHTML = `
-      <div class="pkg-icon">${pkg.icon}</div>
-      <div class="pkg-size">${pkg.size}</div>
-      <div class="pkg-name">${pkg.name}</div>
-      <div class="pkg-includes">${pkg.includes}</div>
-      <div class="pkg-price">${pkg.price?"$"+pkg.price+" rental":"Custom Quote"}</div>`;
-    grid.appendChild(div);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pkg-card"+(pkg.custom?" custom-card":"")+(selPackage===pkg.id?" selected":"");
+    b.id = "pkg-"+pkg.id;
+    b.setAttribute("aria-pressed", selPackage===pkg.id);
+    b.onclick = () => selectPackage(pkg.id);
+    b.innerHTML = `
+      <span class="pkg-top">
+        <span class="pkg-icon" aria-hidden="true">${pkg.icon}</span>
+        <span class="pkg-size">${esc(pkg.size)}</span>
+      </span>
+      <span class="pkg-name">${esc(pkg.name)}</span>
+      <span class="pkg-includes">${esc(pkgIncludes(pkg))}</span>
+      <span class="pkg-bottom">
+        <span class="pkg-price">${pkg.custom ? "Custom Quote" : `$${pkg.price} <small>/ weekend</small>`}</span>
+      </span>`;
+    grid.appendChild(b);
   });
 }
 
 function selectPackage(id) {
-  selPackage=id;
-  document.querySelectorAll(".pkg-card").forEach(c=>c.classList.remove("selected"));
-  document.getElementById("pkg-"+id).classList.add("selected");
-  const isCustom = id==="custom";
-  document.getElementById("inquiryNote").style.display    = isCustom?"block":"none";
-  document.getElementById("addressField").style.display   = isCustom?"none":"block";
-  document.getElementById("notesLabel").textContent       = isCustom?"Tell us what you need *":"Notes (optional)";
+  selPackage = id;
+  document.querySelectorAll(".pkg-card").forEach(c => {
+    const on = c.id === "pkg-"+id;
+    c.classList.toggle("selected", on);
+    c.setAttribute("aria-pressed", on);
+  });
+  const isCustom = id === "custom";
+  document.getElementById("inquiryNote").style.display    = isCustom ? "block" : "none";
+  document.getElementById("addressField").style.display   = isCustom ? "none" : "block";
+  document.getElementById("notesLabel").textContent       = isCustom ? "Tell us what you need *" : "Notes (optional)";
   document.getElementById("notes").placeholder            = isCustom
     ? "E.g. HOA neighborhood sale for 40 families, need tables, canopies & signs. Date is July 12th."
     : "Any special instructions for delivery?";
-  document.getElementById("summaryTitle").textContent     = isCustom?"Inquiry Summary":"Order Summary";
-  document.getElementById("paymentNote").style.display    = isCustom?"none":"block";
-  document.getElementById("agreementWrap").style.display  = isCustom?"none":"block";
-  document.getElementById("submitBtn").textContent        = isCustom?"Send Inquiry →":"Book & Proceed to Payment →";
-  document.getElementById("submitBtn").className         = isCustom?"btn-primary inquiry":"btn-primary";
+  document.getElementById("summaryTitle").textContent     = isCustom ? "Inquiry Summary" : "Order Summary";
+  document.getElementById("paymentNote").style.display    = isCustom ? "none" : "block";
+  document.getElementById("agreementWrap").style.display  = isCustom ? "none" : "block";
+  const sb = document.getElementById("submitBtn");
+  sb.textContent = isCustom ? "Send Inquiry →" : "Book & Proceed to Payment →";
+  sb.className   = isCustom ? "btn-primary inquiry" : "btn-primary";
   enableSection("detailsSection");
   enableSection("summarySection");
+  hideSubmitError();
   updateSummary();
+  updateStep1();
 }
 
 // ── ADD-ONS ───────────────────────────────────────────────────────────
 function buildAddons() {
   const c = document.getElementById("addonsContainer");
-  c.innerHTML="";
+  c.innerHTML = "";
   ADDONS.forEach(a => {
     const row = document.createElement("div");
-    row.className="addon-row";
-    row.innerHTML=`
+    row.className = "addon-row";
+    row.innerHTML = `
       <div class="addon-info">
-        <div class="addon-name"><span style="display:inline-block;width:22px;text-align:center;">${a.icon}</span> ${a.name}</div>
-        <div class="addon-price">+$${a.price} each (rental)</div>
+        <div class="addon-name"><span style="display:inline-block;width:22px;text-align:center;" aria-hidden="true">${a.icon}</span> ${esc(a.name)}</div>
+        <div class="addon-price">+$${a.price} each</div>
       </div>
       <div class="addon-qty">
-        <button class="qty-btn" onclick="changeAddon('${a.id}',-1)">−</button>
-        <span class="qty-num" id="aq-${a.id}">0</span>
-        <button class="qty-btn" onclick="changeAddon('${a.id}',1)">+</button>
+        <button type="button" class="qty-btn" id="aqm-${a.id}" aria-label="Remove one ${esc(a.short)}" onclick="changeAddon('${a.id}',-1)" disabled>−</button>
+        <span class="qty-num" id="aq-${a.id}" aria-live="polite">0</span>
+        <button type="button" class="qty-btn" id="aqp-${a.id}" aria-label="Add one ${esc(a.short)}" onclick="changeAddon('${a.id}',1)">+</button>
       </div>`;
     c.appendChild(row);
   });
 }
 
 function changeAddon(id, delta) {
-  addonQtys[id]=Math.max(0,(addonQtys[id]||0)+delta);
-  document.getElementById("aq-"+id).textContent=addonQtys[id];
+  addonQtys[id] = Math.min(MAX_ADDON_QTY, Math.max(0, (addonQtys[id]||0) + delta));
+  document.getElementById("aq-"+id).textContent = addonQtys[id];
+  document.getElementById("aqm-"+id).disabled = addonQtys[id] <= 0;
+  document.getElementById("aqp-"+id).disabled = addonQtys[id] >= MAX_ADDON_QTY;
   updateSummary();
 }
 
 // ── SUMMARY ───────────────────────────────────────────────────────────
 function updateSummary() {
   const tbody = document.getElementById("summaryBody");
-  tbody.innerHTML=""; let total=0;
-  if (selPackage && selPackage!=="custom") {
-    const pkg=PACKAGES.find(p=>p.id===selPackage);
-    if(pkg){ addRow(tbody,pkg.name+" package",pkg.price); total+=pkg.price; }
-  } else if (selPackage==="custom") {
-    addRow(tbody,"Custom inquiry — we'll follow up!",null);
+  tbody.innerHTML = ""; let total = 0;
+  const isCustom = selPackage === "custom";
+  if (selPackage && !isCustom) {
+    const pkg = PACKAGES.find(p => p.id === selPackage);
+    addRow(tbody, pkg.name+" package", money(pkg.price)); total += pkg.price;
+  } else if (isCustom) {
+    addRow(tbody, "Custom inquiry — we'll follow up!", "—");
   }
-  ADDONS.forEach(a=>{ const q=addonQtys[a.id]||0; if(q>0){const s=q*a.price; addRow(tbody,`${q}× ${a.name}`,s); total+=s;} });
-  if(selDeliveryDate&&selDeliverySlot) addRow(tbody,"Delivery: "+fmtDate(selDeliveryDate)+" · "+selDeliverySlot,null);
-  if(selPickupDate&&selPickupSlot)     addRow(tbody,"Pickup: "+fmtDate(selPickupDate)+" · "+selPickupSlot,null);
-  document.getElementById("summaryTotal").textContent = selPackage==="custom"?"TBD":`$${total.toFixed(2)}`;
-  document.getElementById("submitBtn").disabled=!selPackage;
+  ADDONS.forEach(a => {
+    const q = addonQtys[a.id] || 0;
+    if (q > 0) { const s = q*a.price; addRow(tbody, `${q}× ${a.name}`, money(s)); total += s; }
+  });
+  if (selDeliveryDate && selDeliverySlot) addRow(tbody, `Delivery · ${fmtDate(selDeliveryDate)} · ${selDeliverySlot}`, "Free", "free");
+  if (selPickupDate && selPickupSlot)     addRow(tbody, `Pickup · ${fmtDate(selPickupDate)} · ${selPickupSlot}`,       "Free", "free");
+  if (!datesReady()) {
+    const tr = addRow(tbody, "Delivery & pickup times — choose in step 1", "", null);
+    tr.className = "muted";
+  }
+  document.getElementById("summaryTotal").textContent = isCustom ? "TBD" : money(total);
+  document.getElementById("submitBtn").disabled = !selPackage;
 }
 
-function addRow(tbody,label,amount){
-  const tr=document.createElement("tr");
-  tr.innerHTML=`<td>${label}</td><td>${amount!==null?"$"+amount.toFixed(2):"—"}</td>`;
+function addRow(tbody, label, amount, cls) {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td>${esc(label)}</td><td${cls?` class="${cls}"`:""}>${esc(amount)}</td>`;
   tbody.appendChild(tr);
+  return tr;
 }
 
 // ── ADDRESS VALIDATION ────────────────────────────────────────────────
+// Soft check only. Update these lists if your delivery area changes.
 const AREA_CITIES = ["evansville","newburgh"];
-const AREA_ZIPS   = ["47701","47702","47703","47704","47705","47706","47708","47710","47711","47712","47713","47714","47715","47716","47719","47720","47721","47722","47724","47725","47728","47730","47731","47732","47733","47734","47735","47736","47737","47738","47739","47740","47741","47744","47747","47750","47630","47803"];
+const AREA_ZIPS   = ["47701","47702","47703","47704","47705","47706","47708","47710","47711","47712","47713","47714","47715","47716","47719","47720","47721","47722","47724","47725","47728","47730","47731","47732","47733","47734","47735","47736","47737","47738","47739","47740","47741","47744","47747","47750","47629","47630"];
 
 function validateAddress() {
   const val  = document.getElementById("address").value.toLowerCase();
   const hint = document.getElementById("addressHint");
-  if (val.length<8) { hint.textContent=""; return true; }
-  const ok = AREA_CITIES.some(c=>val.includes(c)) || AREA_ZIPS.some(z=>val.includes(z));
+  if (val.trim().length < 8) { hint.textContent = ""; return true; }
+  const zips = val.match(/\b\d{5}\b/g) || [];
+  const ok = AREA_CITIES.some(c => val.includes(c)) || zips.some(z => AREA_ZIPS.includes(z));
   if (!ok) {
-    hint.textContent="⚠ Sorry, your address is not in Evansville or Newburgh. Send an email to info@yardsalesupplyco.com and we'll see if we can work something out.";
-    hint.style.color="var(--red)"; hint.style.fontWeight="500";
+    hint.textContent = `⚠ Sorry, that address doesn't look like it's in Evansville or Newburgh. Email ${CONTACT_EMAIL} and we'll see if we can work something out.`;
+    hint.style.color = "var(--red)"; hint.style.fontWeight = "500";
     return false;
   }
-  hint.textContent="✓ Great — we deliver there!";
-  hint.style.color="var(--accent)"; hint.style.fontWeight="500";
+  hint.textContent = "✓ Great — we deliver there!";
+  hint.style.color = "var(--accent)"; hint.style.fontWeight = "500";
   return true;
 }
 
@@ -788,63 +910,87 @@ function onAgreementChange() {
   document.getElementById("agreementError").style.display = "none";
 }
 
+// ── FIELD ERRORS ──────────────────────────────────────────────────────
+function markInvalid(id) { document.getElementById(id).setAttribute("aria-invalid","true"); }
+function clearInvalid() { document.querySelectorAll("[aria-invalid=true]").forEach(el => el.removeAttribute("aria-invalid")); }
+["customerName","phone","email","address","notes"].forEach(id =>
+  document.getElementById(id).addEventListener("input", e => e.target.removeAttribute("aria-invalid")));
+
+function showSubmitError(msg, focusId) {
+  const el = document.getElementById("submitError");
+  el.textContent = msg;
+  el.classList.add("show");
+  if (focusId) {
+    const f = document.getElementById(focusId);
+    f.focus({ preventScroll:true });
+    f.scrollIntoView({ behavior:"smooth", block:"center" });
+  } else {
+    el.scrollIntoView({ behavior:"smooth", block:"center" });
+  }
+}
+function hideSubmitError() { document.getElementById("submitError").classList.remove("show"); }
+
 // ── SUBMIT ────────────────────────────────────────────────────────────
 async function handleSubmit() {
+  hideSubmitError(); clearInvalid();
   const name  = document.getElementById("customerName").value.trim();
   const email = document.getElementById("email").value.trim();
   const phone = document.getElementById("phone").value.trim();
   const notes = document.getElementById("notes").value.trim();
-  const isCustom = selPackage==="custom";
+  const isCustom = selPackage === "custom";
 
-  // Agreement checkbox — only required for actual bookings, not inquiries
-  if (!isCustom) {
-    const agreed = document.getElementById("agreementCheck").checked;
-    if (!agreed) {
-      document.getElementById("agreementError").style.display = "block";
-      document.getElementById("agreementWrap").style.borderColor = "var(--red)";
-      document.getElementById("agreementWrap").scrollIntoView({ behavior:"smooth", block:"nearest" });
-      return;
-    }
+  if (!datesReady()) {
+    showSubmitError("Please pick your delivery Wednesday and both time windows in step 1.");
+    scrollToEl(document.getElementById("datesSection"));
+    return;
   }
 
-  if (!name||!email||!phone) { showError("Please fill in your name, email, and phone number."); return; }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError("Please enter a valid email address."); return; }
-  if (isCustom&&!notes) { showError("Please describe what you need so we can put together a quote for you."); return; }
+  const missing = [];
+  if (!name) missing.push("customerName");
+  if (!phone) missing.push("phone");
+  if (!email) missing.push("email");
+  if (missing.length) { missing.forEach(markInvalid); showSubmitError("Please fill in your name, phone number, and email.", missing[0]); return; }
+  if (phone.replace(/\D/g,"").length < 10) { markInvalid("phone"); showSubmitError("Please enter a 10-digit phone number.", "phone"); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { markInvalid("email"); showSubmitError("Please enter a valid email address.", "email"); return; }
+  if (isCustom && !notes) { markInvalid("notes"); showSubmitError("Please describe what you need so we can put together a quote for you.", "notes"); return; }
+
   if (!isCustom) {
-    const addr=document.getElementById("address").value.trim();
-    if (!addr) { showError("Please enter your delivery address."); return; }
+    const addr = document.getElementById("address").value.trim();
+    if (!addr) { markInvalid("address"); showSubmitError("Please enter your delivery address.", "address"); return; }
     if (!validateAddress()) {
-      showError("Sorry, your address is not in Evansville or Newburgh. Send an email to info@yardsalesupplyco.com and we'll see if we can work something out.");
+      markInvalid("address");
+      showSubmitError(`Sorry, that address doesn't look like it's in Evansville or Newburgh. Email ${CONTACT_EMAIL} and we'll see if we can work something out.`, "address");
+      return;
+    }
+    // Agreement checkbox — only required for actual bookings, not inquiries
+    if (!document.getElementById("agreementCheck").checked) {
+      document.getElementById("agreementError").style.display = "block";
+      document.getElementById("agreementWrap").style.borderColor = "var(--red)";
+      document.getElementById("agreementWrap").scrollIntoView({ behavior:"smooth", block:"center" });
       return;
     }
   }
 
   // ── Honeypot check — bots fill in the hidden field, humans don't ──
-  if (document.getElementById("website").value !== "") {
-    // Silently fail — don't tell the bot it was caught
-    document.getElementById("submitBtn").disabled = false;
-    document.getElementById("submitBtn").innerHTML = isCustom ? "Send Inquiry →" : "Book & Proceed to Payment →";
-    return;
-  }
+  if (document.getElementById("website").value !== "") return;
 
-  const btn=document.getElementById("submitBtn");
-  btn.disabled=true;
-  btn.innerHTML='<span class="spinner"></span>'+(isCustom?"Sending…":"Submitting…");
-  clearMessages();
+  const btn = document.getElementById("submitBtn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>' + (isCustom ? "Sending…" : "Submitting…");
 
   // ── reCAPTCHA v3 token ────────────────────────────────────────────────
   let recaptchaToken = "";
   try {
     recaptchaToken = await grecaptcha.execute(RECAPTCHA_SITE_KEY, { action: "submit_booking" });
-  } catch(e) {
-    // If reCAPTCHA fails to load, proceed anyway — Apps Script will still rate limit
+  } catch (e) {
     recaptchaToken = "recaptcha_unavailable";
   }
 
-  const payload={
-    action:       isCustom?"submitInquiry":"submitBooking",
+  // NOTE: these fields and the GET request below match what the Apps Script backend expects. Don't rename them.
+  const payload = {
+    action:       isCustom ? "submitInquiry" : "submitBooking",
     customerName: name, email, phone,
-    address:      isCustom?"":document.getElementById("address").value.trim(),
+    address:      isCustom ? "" : document.getElementById("address").value.trim(),
     deliveryDate: selDeliveryDate, deliverySlot: selDeliverySlot,
     pickupDate:   selPickupDate,   pickupSlot:   selPickupSlot,
     package:      selPackage, addons: addonQtys, notes,
@@ -852,7 +998,6 @@ async function handleSubmit() {
   };
 
   try {
-    // Build URL params — avoids cross-origin POST block and special-char encoding issues
     const params = new URLSearchParams();
     params.set("action",       payload.action);
     params.set("customerName", payload.customerName);
@@ -867,93 +1012,59 @@ async function handleSubmit() {
     params.set("notes",        payload.notes || "");
     params.set("recaptchaToken", payload.recaptchaToken || "");
     params.set("addons",       JSON.stringify(payload.addons || {}));
-    const res  = await fetch(APPS_SCRIPT_URL + "?" + params.toString(), {
-      redirect: "follow",
-      mode: "cors",
-    });
+    const res  = await fetch(APPS_SCRIPT_URL + "?" + params.toString(), { redirect:"follow", mode:"cors" });
     const text = await res.text();
     let data;
-    try { data = JSON.parse(text); } catch(pe) { throw new Error("Bad response: " + text.slice(0,100)); }
+    try { data = JSON.parse(text); } catch (pe) { throw new Error("Bad response: " + text.slice(0,100)); }
     if (!data.success) {
-      showError(data.error||"Something went wrong. Please try again.");
-      btn.disabled=false; btn.innerHTML=isCustom?"Send Inquiry →":"Book & Proceed to Payment →";
+      showSubmitError(data.error || "Something went wrong. Please try again.");
+      resetSubmitBtn(isCustom);
       return;
     }
-    showConfirmation(data,payload,isCustom);
-  } catch(e) {
+    showConfirmation(data, payload, isCustom);
+  } catch (e) {
     console.error("Submit error:", e);
-    showError("Could not connect to the booking system. Please call or text us directly.");
-    btn.disabled=false; btn.innerHTML=isCustom?"Send Inquiry →":"Book & Proceed to Payment →";
+    showSubmitError(`We couldn't reach the booking system. Please try again, or email ${CONTACT_EMAIL} and we'll get you booked.`);
+    resetSubmitBtn(isCustom);
   }
+}
+
+function resetSubmitBtn(isCustom) {
+  const btn = document.getElementById("submitBtn");
+  btn.disabled = false;
+  btn.textContent = isCustom ? "Send Inquiry →" : "Book & Proceed to Payment →";
 }
 
 // ── CONFIRMATION ──────────────────────────────────────────────────────
-function showConfirmation(data,payload,isCustom) {
+function showConfirmation(data, payload, isCustom) {
   if (isCustom) {
-    // Inquiry — show a simple thank you screen, no payment needed
-    document.getElementById("bookingForm").style.display="none";
-    clearMessages();
+    document.getElementById("bookingForm").style.display = "none";
     document.getElementById("confirmationScreen").classList.add("show");
-    document.getElementById("confirmIcon").textContent="📬";
-    document.getElementById("confirmTitle").textContent="Inquiry Sent!";
-    document.getElementById("confirmTitle").style.color="#7d5a00";
-    document.getElementById("confirmId").textContent="We'll be in touch within 1 business day.";
-    document.getElementById("confirmDetail").innerHTML=`
-      <strong>Name:</strong> ${payload.customerName}<br>
-      <strong>Email:</strong> ${payload.email}<br>
-      <strong>Phone:</strong> ${payload.phone}<br>
-      <strong>What you need:</strong> ${payload.notes}`;
-    document.getElementById("confirmNote").textContent="A copy of your inquiry was sent to your email.";
-    document.getElementById("confirmPayBtn").style.display="none";
-    try{window.parentIFrame.scrollToOffset(0,0);}catch(e){window.scrollTo({top:0,behavior:"smooth"});}
+    document.getElementById("confirmIcon").textContent = "📬";
+    document.getElementById("confirmTitle").textContent = "Inquiry Sent!";
+    document.getElementById("confirmTitle").style.color = "#7d5a00";
+    document.getElementById("confirmId").textContent = "We'll be in touch within 1 business day.";
+    document.getElementById("confirmDetail").innerHTML = `
+      <strong>Name:</strong> ${esc(payload.customerName)}<br>
+      <strong>Email:</strong> ${esc(payload.email)}<br>
+      <strong>Phone:</strong> ${esc(payload.phone)}<br>
+      <strong>What you need:</strong> ${esc(payload.notes)}`;
+    document.getElementById("confirmNote").textContent = "A copy of your inquiry was sent to your email.";
+    document.getElementById("confirmPayBtn").style.display = "none";
+    try { window.parentIFrame.scrollToOffset(0,0); } catch (e) { window.scrollTo({ top:0, behavior:"smooth" }); }
+  } else if (data.squareUrl) {
+    // Booking — go straight to Square checkout in the full window
+    const btn = document.getElementById("submitBtn");
+    btn.innerHTML = '<span class="spinner"></span>Taking you to secure checkout…';
+    window.top.location.href = data.squareUrl;
   } else {
-    // Booking — skip confirmation screen, redirect straight to Square
-    if (data.squareUrl) {
-      window.top.location.href = data.squareUrl;
-    } else {
-      // Fallback if no Square URL
-      showError("Booking received but we couldn't generate a payment link. Please email us at info@yardsalesupplyco.com with your booking ID: " + (data.bookingId||"unknown"));
-    }
+    showSubmitError(`Your booking was received, but we couldn't create a payment link. Please email ${CONTACT_EMAIL} with your booking ID: ${data.bookingId || "unknown"}`);
+    resetSubmitBtn(false);
   }
 }
 
-// ── HELPERS ───────────────────────────────────────────────────────────
-function fmtDate(str){
-  return new Date(str+"T12:00:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
-}
-function enableSection(id){
-  const el=document.getElementById(id);
-  el.classList.remove("section-disabled"); el.classList.add("section-enabled");
-}
-function showError(msg){
-  const el=document.getElementById("alertError"); el.innerHTML=msg; el.classList.add("show");
-  document.getElementById("alertSuccess").classList.remove("show");
-  document.getElementById("alertInfo").classList.remove("show");
-  el.scrollIntoView({behavior:"smooth",block:"nearest"});
-}
-function showInfo(msg){ document.getElementById("alertInfo").innerHTML=msg; document.getElementById("alertInfo").classList.add("show"); }
-function clearMessages(){ ["alertError","alertSuccess","alertInfo"].forEach(id=>document.getElementById(id).classList.remove("show")); }
-
-// ── AVAILABILITY SUCCESS BANNER ───────────────────────────────────────
-function showAvailabilitySuccess() {
-  const el = document.getElementById("alertSuccess");
-  const del = fmtDate(selDeliveryDate);
-  const pik = fmtDate(selPickupDate);
-  el.innerHTML = `
-    <strong>🎉 Those dates are available!</strong><br>
-    <span style="font-size:.85rem;">
-      Delivery: <strong>${del}</strong> · ${selDeliverySlot} &nbsp;|&nbsp;
-      Pickup: <strong>${pik}</strong> · ${selPickupSlot}<br>
-      Scroll down to choose your package.
-    </span>`;
-  el.classList.add("show");
-  document.getElementById("alertError").classList.remove("show");
-  document.getElementById("alertInfo").classList.remove("show");
-}
-
 // ── GOOGLE PLACES AUTOCOMPLETE ────────────────────────────────────────
-// Restricts suggestions to Evansville/Newburgh area (Vanderburgh + Warrick counties)
-// Session cap: disables autocomplete after 10 suggestion requests per page load
+// Biased to the Evansville/Newburgh area. Disables itself after 10 suggestion requests per page load.
 function initAutocomplete() {
   if (!window.google || !window.google.maps || !window.google.maps.places) return;
   const input = document.getElementById("address");
@@ -963,19 +1074,17 @@ function initAutocomplete() {
   const ac = new google.maps.places.Autocomplete(input, {
     componentRestrictions: { country: "us" },
     bounds: new google.maps.LatLngBounds(
-      new google.maps.LatLng(37.85, -87.70),  // SW corner ~Newburgh
-      new google.maps.LatLng(38.10, -87.40)   // NE corner ~Evansville
+      new google.maps.LatLng(37.85, -87.70),
+      new google.maps.LatLng(38.10, -87.40)
     ),
     strictBounds: false,
     fields: ["formatted_address","geometry"],
     types: ["address"],
   });
 
-  // Count each time the dropdown opens (one API request per keystroke debounce)
   ac.addListener("predictions_changed", () => {
     requestCount++;
     if (requestCount >= SESSION_CAP) {
-      // Unbind the autocomplete from the input — falls back to plain text
       google.maps.event.clearInstanceListeners(ac);
       input.removeAttribute("autocomplete");
     }
@@ -985,6 +1094,7 @@ function initAutocomplete() {
     const place = ac.getPlace();
     if (place.formatted_address) {
       input.value = place.formatted_address;
+      input.removeAttribute("aria-invalid");
       validateAddress();
     }
   });
@@ -992,18 +1102,16 @@ function initAutocomplete() {
 
 // ── INIT ──────────────────────────────────────────────────────────────
 initCals();
-
-// Google Places loads async — init autocomplete once ready
+buildPackages();
+buildAddons();
+updateSummary();
 window.initAutocomplete = initAutocomplete;
 </script>
 
 <!-- Google Places Autocomplete — biased to Evansville/Newburgh area -->
-<!-- NOTE: Replace YOUR_GOOGLE_MAPS_API_KEY with a real key from console.cloud.google.com -->
-<!-- Enable "Maps JavaScript API" and "Places API" for the key. Free tier covers typical usage. -->
 <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyA8hFydTy4DnmE-qSzItnzsAgxMQ1rgMD8&libraries=places&callback=initAutocomplete" async defer></script>
 
 <!-- Google reCAPTCHA v3 — invisible bot protection -->
-<!-- Replace YOUR_RECAPTCHA_V3_SITE_KEY_HERE with your site key from google.com/recaptcha -->
 <script src="https://www.google.com/recaptcha/api.js?render=6LeT4tQsAAAAAORSP7zCJMbODkKtAdkvBISq0bxm"></script>
 </body>
 </html>
