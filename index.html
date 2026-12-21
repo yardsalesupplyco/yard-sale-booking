@@ -377,7 +377,7 @@
       <p class="rent-note">Prices cover the whole weekend, plus 7% Indiana sales tax. <strong>Free delivery &amp; pickup.</strong></p>
 
       <div class="packages-grid" id="packagesGrid"></div>
-      <div class="addons-title">À La Carte Add-Ons</div>
+      <div class="addons-title" id="addonsTitle">À La Carte Add-Ons</div>
       <p class="addons-sub">Need a little more? Add it to any package.</p>
       <div id="addonsContainer"></div>
     </section>
@@ -508,6 +508,7 @@ const MONTHS_AHEAD       = 12;   // how far ahead customers can book (rolling �
 const LEAD_DAYS          = 2;    // earliest booking = today + this many days
 const MAX_ADDON_QTY      = 20;
 const TAX_RATE           = 0.07; // Indiana sales tax, added on top. Must match SALES_TAX_RATE in the Apps Script.
+const SCROLL_MARGIN      = 16;   // px of breathing room above a section when we scroll to it
 
 // ── PACKAGES ─────────────────────────────────────────────────────────
 // Prices and contents must match PACKAGE_PRICES / PACKAGE_ITEMS in the Apps Script,
@@ -570,7 +571,52 @@ function enableSection(id, on=true) {
   el.classList.toggle("section-disabled", !on);
   el.classList.toggle("section-enabled", on);
 }
-function scrollToEl(el) { setTimeout(() => el.scrollIntoView({ behavior:"smooth", block:"start" }), 150); }
+// The widget sits in an iframe on the Carrd page, and iframe-resizer stretches that iframe to the
+// widget's full height, so the iframe itself never scrolls (scrollIntoView does nothing there).
+// Instead we ask the Carrd page to scroll, through iframe-resizer's parentIFrame. If the widget is
+// opened on its own (no parent page), it falls back to normal scrolling.
+// block: "start" puts the element near the top of the screen, "center" in the middle.
+function scrollToEl(el, block = "start") {
+  setTimeout(() => {
+    const pi = window.parentIFrame;
+    if (!pi || typeof pi.getPageInfo !== "function") {
+      el.scrollIntoView({ behavior:"smooth", block });
+      return;
+    }
+    const r = el.getBoundingClientRect();
+    const elTop = r.top + window.scrollY;           // element's position inside the widget
+    let done = false;
+    // If the Carrd page doesn't answer quickly, just jump there without the animation
+    const fallback = setTimeout(() => {
+      if (done) return; done = true;
+      pi.scrollToOffset(0, Math.max(0, elTop - SCROLL_MARGIN));
+    }, 500);
+    pi.getPageInfo(info => {
+      if (done) return; done = true;
+      clearTimeout(fallback);
+      pi.getPageInfo(false);                        // one reading is enough; stop listening
+      const target = block === "center"
+        ? info.offsetTop + elTop + r.height / 2 - info.windowHeight / 2
+        : info.offsetTop + elTop - SCROLL_MARGIN;
+      animateParentScroll(pi, info.scrollTop, Math.max(0, Math.round(target)));
+    });
+  }, 150);
+}
+
+// Smoothly scrolls the Carrd page from one position to another (the parent page only
+// supports instant jumps, so we step it along over a fraction of a second).
+function animateParentScroll(pi, from, to) {
+  const dist = to - from;
+  if (Math.abs(dist) < 2) return;
+  const dur  = Math.min(700, 300 + Math.abs(dist) * 0.25);
+  const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+  const t0   = performance.now();
+  (function step(now) {
+    const t = Math.min(1, (now - t0) / dur);
+    pi.scrollTo(0, Math.round(from + dist * ease(t)));
+    if (t < 1) requestAnimationFrame(step);
+  })(t0);
+}
 
 // ── CALENDAR ──────────────────────────────────────────────────────────
 function calBounds() {
@@ -866,6 +912,8 @@ function selectPackage(id) {
   hideSubmitError();
   updateSummary();
   updateStep1();
+  // Move the customer on: to the add-ons for a regular package, or straight to their details for a custom quote
+  scrollToEl(document.getElementById(isCustom ? "detailsSection" : "addonsTitle"));
 }
 
 // ── ADD-ONS ───────────────────────────────────────────────────────────
@@ -993,9 +1041,9 @@ function showSubmitError(msg, focusId) {
   if (focusId) {
     const f = document.getElementById(focusId);
     f.focus({ preventScroll:true });
-    f.scrollIntoView({ behavior:"smooth", block:"center" });
+    scrollToEl(f, "center");
   } else {
-    el.scrollIntoView({ behavior:"smooth", block:"center" });
+    scrollToEl(el, "center");
   }
 }
 function hideSubmitError() { document.getElementById("submitError").classList.remove("show"); }
@@ -1041,7 +1089,7 @@ async function handleSubmit() {
     if (!document.getElementById("agreementCheck").checked) {
       document.getElementById("agreementError").style.display = "block";
       document.getElementById("agreementWrap").style.borderColor = "var(--red)";
-      document.getElementById("agreementWrap").scrollIntoView({ behavior:"smooth", block:"center" });
+      scrollToEl(document.getElementById("agreementWrap"), "center");
       return;
     }
   }
