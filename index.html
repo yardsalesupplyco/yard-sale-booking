@@ -248,6 +248,8 @@
   .summary-table .muted td { color: var(--ink-faint); font-size: .85rem; }
   .summary-divider { border-top: 1px solid var(--border); }
   .summary-total td { font-weight: 700; font-size: 1.05rem; padding-top: .65rem; }
+  .summary-sub td { font-size: .9rem; color: var(--ink-soft); padding: .3rem 0; }
+  .summary-sub.summary-divider td { padding-top: .6rem; }
 
   /* ── Alerts ── */
   .alert { padding: .8rem 1rem; border-radius: var(--radius); font-size: .9rem; margin-bottom: 1rem; display: none; line-height: 1.5; }
@@ -372,7 +374,7 @@
     <!-- Step 2: Packages (visible and selectable from the start, so prices are never hidden) -->
     <section class="card" id="packagesSection" aria-labelledby="step2Title">
       <h2 class="card-title" id="step2Title"><span class="step-num">2</span> Choose Your Package</h2>
-      <p class="rent-note">Prices cover the whole weekend. <strong>Free delivery &amp; pickup.</strong></p>
+      <p class="rent-note">Prices cover the whole weekend, plus 7% Indiana sales tax. <strong>Free delivery &amp; pickup.</strong></p>
 
       <div class="packages-grid" id="packagesGrid"></div>
       <div class="addons-title">À La Carte Add-Ons</div>
@@ -439,6 +441,14 @@
       <table class="summary-table">
         <tbody id="summaryBody"></tbody>
         <tfoot>
+          <tr class="summary-divider summary-sub" id="subtotalRow">
+            <td>Subtotal</td>
+            <td id="summarySubtotal">$0.00</td>
+          </tr>
+          <tr class="summary-sub" id="taxRow">
+            <td>Sales tax (7%)</td>
+            <td id="summaryTax">$0.00</td>
+          </tr>
           <tr class="summary-divider summary-total">
             <td>Total Due</td>
             <td id="summaryTotal">$0.00</td>
@@ -497,6 +507,7 @@ const CONTACT_EMAIL      = "info@yardsalesupplyco.com";
 const MONTHS_AHEAD       = 12;   // how far ahead customers can book (rolling — no hard end date)
 const LEAD_DAYS          = 2;    // earliest booking = today + this many days
 const MAX_ADDON_QTY      = 20;
+const TAX_RATE           = 0.07; // Indiana sales tax, added on top. Must match SALES_TAX_RATE in the Apps Script.
 
 // ── PACKAGES ─────────────────────────────────────────────────────────
 // Prices and contents must match PACKAGE_PRICES / PACKAGE_ITEMS in the Apps Script,
@@ -907,7 +918,12 @@ function updateSummary() {
     const tr = addRow(tbody, "Delivery & pickup times — choose in step 1", "", null);
     tr.className = "muted";
   }
-  document.getElementById("summaryTotal").textContent = isCustom ? "TBD" : money(total);
+  // Tax: prices are whole dollars, so 7% always comes out to exact cents (same math as the Apps Script)
+  const tax = Math.round(total * 100 * TAX_RATE) / 100;
+  ["subtotalRow","taxRow"].forEach(id => document.getElementById(id).style.display = isCustom ? "none" : "");
+  document.getElementById("summarySubtotal").textContent = money(total);
+  document.getElementById("summaryTax").textContent      = money(tax);
+  document.getElementById("summaryTotal").textContent = isCustom ? "TBD" : money(total + tax);
   document.getElementById("submitBtn").disabled = !selPackage;
 }
 
