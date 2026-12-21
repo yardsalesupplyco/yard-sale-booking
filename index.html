@@ -108,6 +108,23 @@
   .field-hint:empty { display: none; }
   @media(max-width:520px) { .form-row { grid-template-columns: 1fr; } }
 
+  /* ── Address suggestions ── */
+  .addr-wrap { position: relative; }
+  .addr-row { display: grid; grid-template-columns: 1.6fr 1fr; gap: .75rem; margin-top: .75rem; }
+  .addr-suggest {
+    position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 150;
+    list-style: none; margin: 0; padding: .3rem 0;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: 0 8px 28px rgba(47,47,47,.14); overflow: hidden;
+  }
+  .addr-suggest li[role=option] {
+    padding: .7rem .9rem; min-height: var(--tap); font-size: .95rem; line-height: 1.35;
+    color: var(--ink); cursor: pointer;
+  }
+  .addr-suggest li[role=option] small { display: block; color: var(--ink-faint); font-size: .8rem; }
+  .addr-suggest li[role=option][aria-selected=true], .addr-suggest li[role=option]:hover { background: var(--accent-lt); }
+  .addr-suggest .addr-attrib { padding: .3rem .9rem .2rem; text-align: right; font-size: .7rem; color: var(--ink-faint); }
+
   /* ── Custom calendar ── */
   .date-grid-wrap { position: relative; }
   .date-display {
@@ -227,7 +244,7 @@
   .summary-table { width: 100%; font-size: .92rem; border-collapse: collapse; }
   .summary-table td { padding: .45rem 0; vertical-align: top; }
   .summary-table td:last-child { text-align: right; font-weight: 500; padding-left: .75rem; white-space: nowrap; }
-  .summary-table .free { color: var(--accent); font-weight: 700; }
+  .summary-table tr.sched td { color: var(--ink-soft); font-size: .86rem; padding: .3rem 0; }
   .summary-table .muted td { color: var(--ink-faint); font-size: .85rem; }
   .summary-divider { border-top: 1px solid var(--border); }
   .summary-total td { font-weight: 700; font-size: 1.05rem; padding-top: .65rem; }
@@ -330,10 +347,10 @@
       <div class="form-field" style="margin-top:1.1rem;" id="pickupDateField">
         <span class="field-label">Pickup day</span>
         <div id="pickupDateLocked" style="display:none;">
-          <div style="padding:.7rem .9rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);font-size:16px;color:var(--ink);display:flex;align-items:center;gap:.5rem;">
+          <div style="padding:.7rem .9rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);font-size:16px;color:var(--ink);">
             <span id="pickupLockedText" style="font-weight:600;"></span>
-            <span style="margin-left:auto;font-size:.75rem;color:var(--accent);font-weight:600;background:var(--accent-lt);padding:.2rem .6rem;border-radius:999px;">Auto-set</span>
           </div>
+          <div class="field-hint">Pickup is always the Sunday after your delivery.</div>
         </div>
         <div id="pickupDatePlaceholder" style="padding:.7rem .9rem;border:1px dashed var(--border);border-radius:var(--radius);font-size:.9rem;color:var(--ink-faint);">
           Pick a delivery Wednesday and we'll pick up that Sunday.
@@ -369,34 +386,50 @@
       <div id="inquiryNote" class="alert alert-info" style="display:none;">
         Tell us what you need below and we'll follow up with a custom quote!
       </div>
-      <div class="form-row">
-        <div class="form-field">
-          <label for="customerName">First &amp; Last Name *</label>
-          <input type="text" id="customerName" placeholder="Jane Smith" autocomplete="name" autocapitalize="words">
+      <!-- A real <form> with named fields lets phone/browser autofill fill everything in one tap -->
+      <form id="detailsForm" autocomplete="on" novalidate onsubmit="return false;">
+        <div class="form-row">
+          <div class="form-field">
+            <label for="customerName">First &amp; Last Name *</label>
+            <input type="text" id="customerName" name="name" placeholder="Jane Smith" autocomplete="name" autocapitalize="words">
+          </div>
+          <div class="form-field">
+            <label for="phone">Phone *</label>
+            <input type="tel" id="phone" name="tel" placeholder="812-555-0000" autocomplete="tel" inputmode="tel">
+          </div>
         </div>
         <div class="form-field">
-          <label for="phone">Phone *</label>
-          <input type="tel" id="phone" placeholder="812-555-0000" autocomplete="tel" inputmode="tel">
+          <label for="email">Email Address *</label>
+          <input type="email" id="email" name="email" placeholder="you@email.com" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false">
         </div>
-      </div>
-      <div class="form-field">
-        <label for="email">Email Address *</label>
-        <input type="email" id="email" placeholder="you@email.com" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false">
-      </div>
-      <div class="form-field" id="addressField">
-        <label for="address">Delivery Address *</label>
-        <!-- autocomplete="off" is required here: Google Places suggestions handle address entry -->
-        <input type="text" id="address" placeholder="123 Main St, Evansville, IN 47714" autocomplete="off" onblur="validateAddress()">
-        <div class="field-hint" id="addressHint" aria-live="polite"></div>
-      </div>
-      <div class="form-field">
-        <label for="notes" id="notesLabel">Notes (optional)</label>
-        <textarea id="notes" placeholder="Any special instructions for delivery?"></textarea>
-      </div>
-      <!-- Honeypot — hidden from real users, bots fill it in -->
+        <div class="form-field" id="addressField">
+          <label for="address">Delivery Street Address *</label>
+          <div class="addr-wrap">
+            <input type="text" id="address" name="address-line1" placeholder="123 Main St" autocomplete="address-line1"
+                   role="combobox" aria-autocomplete="list" aria-controls="addrSuggest" aria-expanded="false">
+            <ul class="addr-suggest" id="addrSuggest" role="listbox" hidden></ul>
+          </div>
+          <div class="addr-row">
+            <div>
+              <label for="city">City *</label>
+              <input type="text" id="city" name="address-level2" placeholder="Evansville" autocomplete="address-level2" autocapitalize="words">
+            </div>
+            <div>
+              <label for="zip">ZIP *</label>
+              <input type="text" id="zip" name="postal-code" placeholder="47714" autocomplete="postal-code" inputmode="numeric" maxlength="10">
+            </div>
+          </div>
+          <div class="field-hint" id="addressHint" aria-live="polite"></div>
+        </div>
+        <div class="form-field">
+          <label for="notes" id="notesLabel">Notes (optional)</label>
+          <textarea id="notes" name="notes" placeholder="Any special instructions for delivery?" autocomplete="off"></textarea>
+        </div>
+      </form>
+      <!-- Spam trap: hidden from people, kept OUTSIDE the form and given a name that autofill won't recognize -->
       <div style="position:absolute;left:-9999px;top:-9999px;opacity:0;height:0;overflow:hidden;" aria-hidden="true">
-        <label for="website">Leave this blank</label>
-        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+        <label for="ysc_hp_field">Leave blank</label>
+        <input type="text" id="ysc_hp_field" name="ysc_hp_field" tabindex="-1" autocomplete="off">
       </div>
     </section>
 
@@ -868,8 +901,8 @@ function updateSummary() {
     const q = addonQtys[a.id] || 0;
     if (q > 0) { const s = q*a.price; addRow(tbody, `${q}× ${a.name}`, money(s)); total += s; }
   });
-  if (selDeliveryDate && selDeliverySlot) addRow(tbody, `Delivery · ${fmtDate(selDeliveryDate)} · ${selDeliverySlot}`, "Free", "free");
-  if (selPickupDate && selPickupSlot)     addRow(tbody, `Pickup · ${fmtDate(selPickupDate)} · ${selPickupSlot}`,       "Free", "free");
+  if (selDeliveryDate && selDeliverySlot) addRow(tbody, `Delivery: ${fmtDate(selDeliveryDate)} · ${selDeliverySlot}`, "", "sched").className = "sched";
+  if (selPickupDate && selPickupSlot)     addRow(tbody, `Pickup: ${fmtDate(selPickupDate)} · ${selPickupSlot}`,     "", "sched").className = "sched";
   if (!datesReady()) {
     const tr = addRow(tbody, "Delivery & pickup times — choose in step 1", "", null);
     tr.className = "muted";
@@ -890,21 +923,37 @@ function addRow(tbody, label, amount, cls) {
 const AREA_CITIES = ["evansville","newburgh"];
 const AREA_ZIPS   = ["47701","47702","47703","47704","47705","47706","47708","47710","47711","47712","47713","47714","47715","47716","47719","47720","47721","47722","47724","47725","47728","47730","47731","47732","47733","47734","47735","47736","47737","47738","47739","47740","47741","47744","47747","47750","47629","47630"];
 
+function addressParts() {
+  return {
+    street: document.getElementById("address").value.trim(),
+    city:   document.getElementById("city").value.trim(),
+    zip:    document.getElementById("zip").value.trim(),
+  };
+}
+function fullAddress() {
+  const a = addressParts();
+  return `${a.street}, ${a.city}, IN ${a.zip}`;
+}
+
 function validateAddress() {
-  const val  = document.getElementById("address").value.toLowerCase();
+  const { city, zip } = addressParts();
   const hint = document.getElementById("addressHint");
-  if (val.trim().length < 8) { hint.textContent = ""; return true; }
-  const zips = val.match(/\b\d{5}\b/g) || [];
-  const ok = AREA_CITIES.some(c => val.includes(c)) || zips.some(z => AREA_ZIPS.includes(z));
+  if (!city && !zip) { hint.textContent = ""; return true; }       // not filled in yet
+  const zip5   = (zip.match(/\d{5}/) || [""])[0];
+  const zipOk  = zip5 && AREA_ZIPS.includes(zip5);
+  const cityOk = AREA_CITIES.some(c => city.toLowerCase().includes(c));
+  const ok = zip5 ? (zipOk || cityOk) : cityOk;
   if (!ok) {
     hint.textContent = `⚠ Sorry, that address doesn't look like it's in Evansville or Newburgh. Email ${CONTACT_EMAIL} and we'll see if we can work something out.`;
     hint.style.color = "var(--red)"; hint.style.fontWeight = "500";
     return false;
   }
-  hint.textContent = "✓ Great — we deliver there!";
+  hint.textContent = zip5 ? "✓ Great — we deliver there!" : "";
   hint.style.color = "var(--accent)"; hint.style.fontWeight = "500";
   return true;
 }
+["city","zip"].forEach(id => document.getElementById(id).addEventListener("blur", validateAddress));
+document.getElementById("zip").addEventListener("input", e => { if (/\d{5}/.test(e.target.value)) validateAddress(); });
 
 // ── AGREEMENT CHECKBOX ───────────────────────────────────────────────
 function onAgreementChange() {
@@ -918,7 +967,7 @@ function onAgreementChange() {
 // ── FIELD ERRORS ──────────────────────────────────────────────────────
 function markInvalid(id) { document.getElementById(id).setAttribute("aria-invalid","true"); }
 function clearInvalid() { document.querySelectorAll("[aria-invalid=true]").forEach(el => el.removeAttribute("aria-invalid")); }
-["customerName","phone","email","address","notes"].forEach(id =>
+["customerName","phone","email","address","city","zip","notes"].forEach(id =>
   document.getElementById(id).addEventListener("input", e => e.target.removeAttribute("aria-invalid")));
 
 function showSubmitError(msg, focusId) {
@@ -960,11 +1009,16 @@ async function handleSubmit() {
   if (isCustom && !notes) { markInvalid("notes"); showSubmitError("Please describe what you need so we can put together a quote for you.", "notes"); return; }
 
   if (!isCustom) {
-    const addr = document.getElementById("address").value.trim();
-    if (!addr) { markInvalid("address"); showSubmitError("Please enter your delivery address.", "address"); return; }
+    const a = addressParts();
+    const missingAddr = [!a.street && "address", !a.city && "city", !/\d{5}/.test(a.zip) && "zip"].filter(Boolean);
+    if (missingAddr.length) {
+      missingAddr.forEach(markInvalid);
+      showSubmitError("Please enter your street address, city, and 5-digit ZIP.", missingAddr[0]);
+      return;
+    }
     if (!validateAddress()) {
-      markInvalid("address");
-      showSubmitError(`Sorry, that address doesn't look like it's in Evansville or Newburgh. Email ${CONTACT_EMAIL} and we'll see if we can work something out.`, "address");
+      markInvalid("zip");
+      showSubmitError(`Sorry, that address doesn't look like it's in Evansville or Newburgh. Email ${CONTACT_EMAIL} and we'll see if we can work something out.`, "zip");
       return;
     }
     // Agreement checkbox — only required for actual bookings, not inquiries
@@ -977,7 +1031,7 @@ async function handleSubmit() {
   }
 
   // ── Honeypot check — bots fill in the hidden field, humans don't ──
-  if (document.getElementById("website").value !== "") return;
+  if (document.getElementById("ysc_hp_field").value !== "") return;
 
   const btn = document.getElementById("submitBtn");
   btn.disabled = true;
@@ -995,7 +1049,7 @@ async function handleSubmit() {
   const payload = {
     action:       isCustom ? "submitInquiry" : "submitBooking",
     customerName: name, email, phone,
-    address:      isCustom ? "" : document.getElementById("address").value.trim(),
+    address:      isCustom ? "" : fullAddress(),
     deliveryDate: selDeliveryDate, deliverySlot: selDeliverySlot,
     pickupDate:   selPickupDate,   pickupSlot:   selPickupSlot,
     package:      selPackage, addons: addonQtys, notes,
@@ -1068,41 +1122,133 @@ function showConfirmation(data, payload, isCustom) {
   }
 }
 
-// ── GOOGLE PLACES AUTOCOMPLETE ────────────────────────────────────────
-// Biased to the Evansville/Newburgh area. Disables itself after 10 suggestion requests per page load.
-function initAutocomplete() {
-  if (!window.google || !window.google.maps || !window.google.maps.places) return;
-  const input = document.getElementById("address");
-  let requestCount = 0;
-  const SESSION_CAP = 10;
+// ── ADDRESS SUGGESTIONS (Google Places API — New) ─────────────────────
+// Uses AutocompleteSuggestion (the legacy places.Autocomplete widget is closed to
+// accounts created after March 2025). Shows up to 5 suggestions in our own dropdown,
+// biased to Evansville/Newburgh. Stops after 10 lookups per visit to keep costs down.
+// If Google can't be reached (billing off, key problem), the field quietly falls back
+// to a normal text box with browser autofill.
+const ADDR = { lib:null, ready:false, token:null, count:0, cap:10, timer:null, seq:0, items:[], active:-1 };
+const addrInput = document.getElementById("address");
+const addrList  = document.getElementById("addrSuggest");
 
-  const ac = new google.maps.places.Autocomplete(input, {
-    componentRestrictions: { country: "us" },
-    bounds: new google.maps.LatLngBounds(
-      new google.maps.LatLng(37.85, -87.70),
-      new google.maps.LatLng(38.10, -87.40)
-    ),
-    strictBounds: false,
-    fields: ["formatted_address","geometry"],
-    types: ["address"],
-  });
+async function initAddressSuggest() {
+  try {
+    const lib = await google.maps.importLibrary("places");
+    if (!lib.AutocompleteSuggestion) return;
+    ADDR.lib = lib; ADDR.ready = true;
+  } catch (e) {
+    console.warn("Address suggestions unavailable:", e && e.message);
+  }
+}
+window.initAddressSuggest = initAddressSuggest;
+window.gm_authFailure = disableAddressSuggest;      // Google calls this on key/billing problems
 
-  ac.addListener("predictions_changed", () => {
-    requestCount++;
-    if (requestCount >= SESSION_CAP) {
-      google.maps.event.clearInstanceListeners(ac);
-      input.removeAttribute("autocomplete");
-    }
-  });
+function disableAddressSuggest() {
+  ADDR.ready = false;
+  hideAddressSuggest();
+}
 
-  ac.addListener("place_changed", () => {
-    const place = ac.getPlace();
-    if (place.formatted_address) {
-      input.value = place.formatted_address;
-      input.removeAttribute("aria-invalid");
-      validateAddress();
-    }
+function hideAddressSuggest() {
+  addrList.hidden = true; addrList.innerHTML = "";
+  ADDR.items = []; ADDR.active = -1;
+  addrInput.setAttribute("aria-expanded", "false");
+  addrInput.removeAttribute("aria-activedescendant");
+}
+
+addrInput.addEventListener("input", () => {
+  addrInput.removeAttribute("aria-invalid");
+  clearTimeout(ADDR.timer);
+  const q = addrInput.value.trim();
+  if (!ADDR.ready || q.length < 4) { hideAddressSuggest(); return; }
+  ADDR.timer = setTimeout(() => fetchAddressSuggest(q), 300);
+});
+
+async function fetchAddressSuggest(q) {
+  if (ADDR.count >= ADDR.cap) { disableAddressSuggest(); return; }
+  ADDR.count++;
+  const seq = ++ADDR.seq;
+  try {
+    const { AutocompleteSuggestion, AutocompleteSessionToken } = ADDR.lib;
+    if (!ADDR.token) ADDR.token = new AutocompleteSessionToken();
+    const { suggestions } = await AutocompleteSuggestion.fetchAutocompleteSuggestions({
+      input: q,
+      sessionToken: ADDR.token,
+      includedRegionCodes: ["us"],
+      locationBias: { center: { lat: 37.96, lng: -87.50 }, radius: 25000 },   // Evansville + Newburgh
+    });
+    if (seq !== ADDR.seq) return;                     // a newer keystroke won
+    renderAddressSuggest((suggestions || []).filter(x => x.placePrediction).slice(0, 5));
+  } catch (e) {
+    console.warn("Address suggestions unavailable:", e && e.message);
+    disableAddressSuggest();
+  }
+}
+
+function renderAddressSuggest(items) {
+  ADDR.items = items; ADDR.active = -1;
+  if (!items.length || document.activeElement !== addrInput) { hideAddressSuggest(); return; }
+  addrList.innerHTML = "";
+  items.forEach((s, i) => {
+    const p  = s.placePrediction;
+    const li = document.createElement("li");
+    li.id = "addrOpt" + i; li.setAttribute("role", "option"); li.setAttribute("aria-selected", "false");
+    const main = p.mainText ? p.mainText.toString() : p.text.toString();
+    const sub  = p.secondaryText ? p.secondaryText.toString() : "";
+    li.innerHTML = esc(main) + (sub ? `<small>${esc(sub)}</small>` : "");
+    li.addEventListener("pointerdown", ev => { ev.preventDefault(); chooseAddress(i); });
+    addrList.appendChild(li);
   });
+  const attrib = document.createElement("li");
+  attrib.className = "addr-attrib"; attrib.setAttribute("aria-hidden", "true");
+  attrib.textContent = "powered by Google";
+  addrList.appendChild(attrib);
+  addrList.hidden = false;
+  addrInput.setAttribute("aria-expanded", "true");
+}
+
+function highlightAddress(i) {
+  ADDR.active = i;
+  [...addrList.querySelectorAll("li[role=option]")].forEach((li, j) => li.setAttribute("aria-selected", j === i));
+  if (i >= 0) addrInput.setAttribute("aria-activedescendant", "addrOpt" + i);
+}
+
+addrInput.addEventListener("keydown", e => {
+  if (addrList.hidden || !ADDR.items.length) return;
+  if (e.key === "ArrowDown") { e.preventDefault(); highlightAddress((ADDR.active + 1) % ADDR.items.length); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); highlightAddress((ADDR.active - 1 + ADDR.items.length) % ADDR.items.length); }
+  else if (e.key === "Enter" && ADDR.active >= 0) { e.preventDefault(); chooseAddress(ADDR.active); }
+  else if (e.key === "Escape") { hideAddressSuggest(); }
+});
+
+addrInput.addEventListener("blur", () => {
+  setTimeout(hideAddressSuggest, 120);
+});
+
+async function chooseAddress(i) {
+  const p = ADDR.items[i] && ADDR.items[i].placePrediction;
+  if (!p) return;
+  hideAddressSuggest();
+  // Fill from the suggestion text right away, then refine with Google's address parts
+  const main = p.mainText ? p.mainText.toString() : p.text.toString().split(",")[0];
+  const sub  = p.secondaryText ? p.secondaryText.toString() : "";
+  addrInput.value = main;
+  if (sub) document.getElementById("city").value = sub.split(",")[0].trim();
+  try {
+    const place = p.toPlace();
+    await place.fetchFields({ fields: ["addressComponents"] });   // also closes the billing session
+    const part = t => (place.addressComponents || []).find(c => (c.types || []).includes(t));
+    const num = part("street_number"), route = part("route");
+    const city = part("locality") || part("sublocality") || part("postal_town");
+    const zip = part("postal_code");
+    if (num && route) addrInput.value = `${num.longText} ${route.shortText || route.longText}`;
+    if (city) document.getElementById("city").value = city.longText;
+    if (zip)  document.getElementById("zip").value  = zip.longText;
+  } catch (e) { /* keep what the suggestion gave us */ }
+  ADDR.token = null;
+  ["address","city","zip"].forEach(id => document.getElementById(id).removeAttribute("aria-invalid"));
+  validateAddress();
+  if (!document.getElementById("zip").value) document.getElementById("zip").focus();
 }
 
 // ── INIT ──────────────────────────────────────────────────────────────
@@ -1110,11 +1256,10 @@ initCals();
 buildPackages();
 buildAddons();
 updateSummary();
-window.initAutocomplete = initAutocomplete;
 </script>
 
-<!-- Google Places Autocomplete — biased to Evansville/Newburgh area -->
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyA8hFydTy4DnmE-qSzItnzsAgxMQ1rgMD8&libraries=places&callback=initAutocomplete" async defer></script>
+<!-- Google address suggestions. Needs billing ON + "Places API (New)" enabled on this key's Google Cloud project. -->
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyA8hFydTy4DnmE-qSzItnzsAgxMQ1rgMD8&loading=async&libraries=places&callback=initAddressSuggest" async></script>
 
 <!-- Google reCAPTCHA v3 — invisible bot protection -->
 <script src="https://www.google.com/recaptcha/api.js?render=6LeT4tQsAAAAAORSP7zCJMbODkKtAdkvBISq0bxm"></script>
